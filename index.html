@@ -2536,7 +2536,10 @@ function armRestart(btn,rebind){
     if(!document.body.contains(tools))return;
     tools.innerHTML=original;rebind();
   }
-  yes.addEventListener("click",function(){done=true;sClick();showCover()});
+  var armedAt=performance.now();
+  yes.addEventListener("click",function(){
+    if(performance.now()-armedAt<700)return;
+    done=true;sClick();showCover()});
   no.addEventListener("click",function(){sClick();restore()});
   setTimeout(restore,5000);
 }
@@ -7155,7 +7158,7 @@ function buildObjectiveSheet(){
       var line=document.createElement("p");
       line.id="routineLine";line.className="routineLine";
       var spinBtn=$("spinBtn");
-      line.textContent=(spinBtn&&spinBtn.innerText.indexOf("Girar")>=0)
+      line.textContent=(spinBtn&&(spinBtn.textContent||"").indexOf("Girar")>=0)
         ?"🧩 Agora: girar a roleta → andar juntinho → perguntinha do caminho → pergunta principal. Sem surpresa escondida."
         :"🧩 Agora: "+(S.legMiniDone?"abrir a pergunta principal":"perguntinha do caminho e depois a pergunta principal")+". Sem surpresa escondida.";
       if(!(S.phase===0&&S.mode==="escola")){
@@ -7321,6 +7324,27 @@ document.addEventListener("DOMContentLoaded",function(){
 </script>
 
 <script>
+(function(){
+  var K="na-jogo", VALIDADE=12*60*60*1000;
+  var original=history.replaceState.bind(history);
+  history.replaceState=function(s,t,url){
+    try{
+      if(String(url).indexOf("#jogo=")===0)
+        localStorage.setItem(K,JSON.stringify({t:Date.now(),h:url}));
+      else if(url==="#") localStorage.removeItem(K);
+    }catch(e){}
+    try{original(s,t,url)}catch(e){}
+  };
+  if(location.hash.indexOf("#jogo=")!==0){
+    try{
+      var d=JSON.parse(localStorage.getItem(K));
+      if(d&&Date.now()-d.t<VALIDADE) location.hash=d.h;
+    }catch(e){}
+  }
+})();
+</script>
+
+<script>
 "use strict";
 /* ================================================================
    PENSAR SEM PRESSA + VOLTAR DE ONDE PAROU
@@ -7379,12 +7403,22 @@ document.addEventListener("DOMContentLoaded",function(){
           timer:p.timer!==false,extra:!!p.extra}};
       var hash="#jogo="+encodeURIComponent(JSON.stringify(data));
       if(hash===lastSaved)return;
+      /* o celular descarta a pagina parada e reabre pelo link
+         original, sem o #jogo=: guarda tambem no armazenamento do
+         aparelho, com validade de 12 horas (aparelho compartilhado:
+         partida velha nao espera a proxima dupla; Recomecar limpa) */
+      var packed=JSON.stringify({t:Date.now(),h:hash});
+      try{localStorage.setItem("na-jogo",packed)}catch(e2){}
+      try{sessionStorage.setItem("na-jogo",packed)}catch(e2){}
+      try{history.replaceState(null,"",hash)}
+      catch(e2){try{location.hash=hash}catch(e3){}}
       lastSaved=hash;
-      history.replaceState(null,"",hash);
     }catch(e){}
   }
   function clearSaved(){
     lastSaved="";
+    try{localStorage.removeItem("na-jogo")}catch(e){}
+    try{sessionStorage.removeItem("na-jogo")}catch(e){}
     try{history.replaceState(null,"","#")}catch(e){}
   }
   /* salva a cada troca de painel e de tempos em tempos (resposta
@@ -7407,9 +7441,25 @@ document.addEventListener("DOMContentLoaded",function(){
      à mesma pergunta, sem perder o que a dupla já fez */
   function restore(){
     var m=String(location.hash||"").match(/^#jogo=(.+)$/);
-    if(!m)return;
-    var d;
-    try{d=JSON.parse(decodeURIComponent(m[1]))}catch(e){return}
+    var d=null;
+    if(m){try{d=JSON.parse(decodeURIComponent(m[1]))}catch(e){d=null}}
+    if(!d){
+      var saved=null;
+      try{saved=localStorage.getItem("na-jogo")}catch(e){}
+      if(!saved){try{saved=sessionStorage.getItem("na-jogo")}catch(e){}}
+      if(!saved)return;
+      var packed=null;
+      try{packed=JSON.parse(saved)}catch(e){}
+      if(!packed||typeof packed.h!=="string"||
+         !(Date.now()-(packed.t||0)<12*60*60*1000)){
+        try{localStorage.removeItem("na-jogo")}catch(e){}
+        try{sessionStorage.removeItem("na-jogo")}catch(e){}
+        return;
+      }
+      var m2=packed.h.match(/^#jogo=(.+)$/);
+      if(!m2)return;
+      try{d=JSON.parse(decodeURIComponent(m2[1]))}catch(e){return}
+    }
     if(!d||d.v!==1)return;
     if(typeof d.phase!=="number"||d.phase<0||d.phase>35)return;
     if(typeof d.slot!=="number"||d.slot<0||d.slot>6)return;
