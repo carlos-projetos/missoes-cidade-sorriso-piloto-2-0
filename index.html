@@ -643,7 +643,7 @@ body.walk-direct .compBob,body.walk-direct .eye,body.walk-direct .wheelSpin{
 @media(max-width:640px){.timermeta{display:none}.timerwrap{top:calc(104px + env(safe-area-inset-top,0px))}}
 .routeDoc{border:3px solid var(--line);border-radius:18px;padding:10px 14px;margin:10px 0;background:#fff}
 .routeDoc summary{font-weight:900;cursor:pointer;min-height:44px;display:flex;align-items:center}
-.codebig{font-size:clamp(28px,8vw,40px);letter-spacing:.1em;white-space:nowrap}
+.codebig{font-size:clamp(24px,7.5vw,40px);letter-spacing:.08em;white-space:nowrap}
 
 
 /* ---------- Acessibilidade reforçada ---------- */
@@ -753,12 +753,12 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{
       <button class="ghostbtn" id="howBtn">📖 Como jogar</button>
     </div>
     <div class="codebox" id="codeBox">
-      <label for="codeInput">Digite o código curto do caderno: NA-____-____</label>
+      <label for="codeInput">Digite o código curto do caderno: NA-_____-_____</label>
       <div class="inline">
-        <input id="codeInput" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NA-____-____" />
+        <input id="codeInput" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NA-_____-_____" />
         <button class="ghostbtn" id="codeGo">Continuar</button>
       </div>
-      <p class="sub" style="margin:8px 0 0">Só <b>8 caracteres</b> depois do NA-, agrupados de 4 em 4 e sem O, 0, I nem 1, para copiar no caderno sem confundir. Cada código é <b>único da sua partida</b> e o último caractere é o verificador: se uma letra sair errada, o jogo avisa em vez de restaurar outra partida.</p>
+      <p class="sub" style="margin:8px 0 0">Só <b>10 caracteres</b> depois do NA-, agrupados de 5 em 5 e sem O, 0, I nem 1, para copiar no caderno sem confundir. Cada código é <b>único da sua partida</b> e o último caractere é o verificador: se uma letra sair errada, o jogo avisa em vez de restaurar outra partida. Código antigo de 8 caracteres, já anotado, também abre.</p>
       <div class="msg" id="codeMsg" role="status"></div>
     </div>
     <button class="teacherLink" id="teacherBtn">👩‍🏫 Área do professor: cronograma da aula</button>
@@ -808,7 +808,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{
   <p><b>Autoria:</b> jogo idealizado e escrito por <b>Carlos Eduardo Azevedo Rodrigues</b>, cidadão de Nova Andradina – MS, como projeto educativo independente e não comercial. A arte é original, desenhada para o jogo a partir dos lugares reais da cidade — sem copiar foto, marca ou arte de terceiros.</p>
   <p><b>Inspiração:</b> a própria cidade. O sol de 40 graus que desbota placas e apaga histórias é a metáfora da missão: em dupla, as crianças devolvem cor e sombra às praças, bairros e instituições de Nova Andradina respondendo perguntas de português, matemática, geografia, história local e cidadania nos lugares onde elas vivem. A inclusão nasceu no desenho, não como remendo: Caio, autista, e Sofia, com DM1, são protagonistas da turma, com rotina previsível, legenda completa e ponto discreto de cuidado — sem expor criança, sem dose e sem protocolo. O jogo foi feito para revisar e praticar em dupla, no ritmo da aula, sem substituir o professor.</p>
   <h3 class="sec-title">🎯 Objetivo — o que o jogo faz e o que não faz</h3>
-  <p><b>Faz:</b> apoia a revisão e a prática de português, matemática, geografia, história local e cidadania por missões em lugares reais de Nova Andradina; ajuda o professor a conduzir a aula (fases de 5 a 7 minutos, cronograma, documentação por rota, relatório por conteúdo) e registra o progresso por código curto e único de cada partida (NA-____-____), sem cadastro e sem ranking público.</p>
+  <p><b>Faz:</b> apoia a revisão e a prática de português, matemática, geografia, história local e cidadania por missões em lugares reais de Nova Andradina; ajuda o professor a conduzir a aula (fases de 5 a 7 minutos, cronograma, documentação por rota, relatório por conteúdo) e registra o progresso por código curto e único de cada partida (NA-_____-_____), sem cadastro e sem ranking público.</p>
   <p><b>Não faz:</b> não substitui o conteúdo, o currículo, o livro, a explicação nem a avaliação do professor; não diagnostica ninguém; não decide dose nem tratamento (decisões de saúde são dos adultos responsáveis); não expõe criança.</p>
   <p>♿ <b>Acessibilidade:</b> legenda completa em toda fala, áudio opcional, som/movimento desligáveis, baixo estímulo, alto contraste, leitura fácil, tempo extra e cronômetro desligável no botão ♿ do topo. Libras nas instruções principais somente com validação de intérprete humano. Na turma, Caio é autista e protagonista (rotina previsível, aviso antes de mudança, fone para baixar o estímulo) e Sofia tem DM1, com sensor visível de forma natural e ponto discreto de cuidado — pausa para conferir a glicose e lanchar, sem dose nem protocolo no jogo.</p>
   <p><b>Cronograma pensado para a aula:</b> cada fase leva de <b>5 a 7 minutos</b> (6 perguntas principais + perguntinhas curtas do caminho, em dupla). Numa aula útil de <b>40 minutos</b> (a aula de 50, descontando chegar e se ajeitar) cabem <b>3 fases bem feitas</b>, com abertura e conversa final — <b>4 fases</b> quando a turma já pegou a rotina. A rota completa de <b>6 fases</b> fecha em <b>duas aulas</b>, e a jornada inteira tem <b>36 fases em 6 rotas</b>.</p>
@@ -823,7 +823,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{
   <ul>
     <li><b>6 perguntas principais por fase</b> (2 de aquecimento + 3 de pensar + 1 desafio final), sorteadas de um <b>banco de 24 por trilha</b> — 4 variantes por posição, conteúdo e nível. A <b>roleta sorteia 1–3 casas de verdade</b>, sem destino predestinado; no caminho vêm <b>3 perguntinhas temáticas</b> por fase (meio ambiente, cidadania, cultura e esporte girando; +10 pontos, sem pesar no selo e com relatório separado), e a principal abre ao alcançar a estação. A Fase 1 aprovada mantém o ritmo original dela.</li>
     <li><b>Errou, trocou — e contou:</b> a pergunta sai da partida e entra outra equivalente do mesmo conteúdo e nível, mas o erro fica contado e aparece no <b>relatório final por conteúdo</b>. O <b>desafio final vale o dobro (⭐100)</b>; se errar, vem <b>uma</b> pergunta curta de recuperação (⭐50), sem troca infinita. <b>Selo:</b> ouro até 1 erro nas principais, prata com 2–3, bronze com 4+ ou sem acertar o desafio.</li>
-    <li><b>Sem castigo:</b> o feedback ensina o caminho, a dupla pode pedir dica e o <b>código curto e único</b> (<b>NA-____-____</b>, só 8 caracteres, com verificador) retoma o progresso essencial em qualquer aparelho, sem cadastro. Limites do código curto estão explicados abaixo, na documentação.</li>
+    <li><b>Sem castigo:</b> o feedback ensina o caminho, a dupla pode pedir dica e o <b>código curto e único</b> (<b>NA-_____-_____</b>, só 10 caracteres, com verificador) retoma o progresso essencial em qualquer aparelho, sem cadastro. Limites do código curto estão explicados abaixo, na documentação.</li>
     <li><b>Trilhas:</b> 7–9 anos com pista visual; 10–12 anos com interpretação, duas etapas e decisão com consequência. O conteúdo mais puxado fica para o <b>Modo Livre viagem</b> (esporte nacional, Brasil, atualidades, Mato Grosso do Sul, português e matemática reforçados), desbloqueado só após a última fase do Modo Escola.</li>
     <li><b>Fatos locais conferidos</b> em fontes públicas (Prefeitura, IBGE, Agência de Notícias MS e Plano Municipal de Cultura). Museu (Fase 35) e Biblioteca Maria Batel Ortega (Fase 36) já estão na jornada, só com fato conferido — sem biografia inventada. Um aprofundamento futuro do acervo pode ser feito com UFMS/CPNA, FUNAC, Museu e Prefeitura.</li>
   </ul>
@@ -845,7 +845,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{
     <li><b>Selo Praça Brasil:</b> 🥇 ouro com até 1 erro nas principais · 🥈 prata com 2–3 erros · 🥉 bronze com 4 ou mais erros ou sem acertar o desafio final. As perguntinhas do caminho não pesam no selo.</li>
     <li>Na <b>bifurcação</b>, escolha: atalho pelo arco (+15 pontos) ou volta das árvores (+1 dica).</li>
     <li>Botão <b>🔊 Ouvir a dupla</b> lê a pergunta em voz alta, com voz rápida e jeito pré-adolescente, cada personagem com seu tom; o texto fica sempre na tela como legenda. Botões 🔊 e 🎬 no topo desligam som e reduzem o movimento.</li>
-    <li>Anote seu <b>código curto e único</b> (NA-____-____, só 8 caracteres) no caderno para continuar depois, até em outro aparelho. O <b>Modo Livre</b> 🔒 é a continuação mais puxada e desbloqueia só depois da última fase do Modo Escola.</li>
+    <li>Anote seu <b>código curto e único</b> (NA-_____-_____, só 10 caracteres) no caderno para continuar depois, até em outro aparelho. O <b>Modo Livre</b> 🔒 é a continuação mais puxada e desbloqueia só depois da última fase do Modo Escola.</li>
   </ul>
   <h2>Sobre o jogo</h2>
   <p>Jornada completa com <b>36 fases em 6 rotas</b> (Centro, Cidadania, Bairros, Praças, Esporte e Cultura), começando pela <b>Fase 1 — Praça Brasil</b>, praça central e antiga de Nova Andradina, na confluência das avenidas Antônio Joaquim de Moura Andrade e Eurico Soares de Andrade, com 9.787,90 m², seis quiosques, fonte luminosa e monumentos ao Pantanal, aos índios Ofaiés, ao Brasil e ao fundador. Arte original inspirada nos lugares reais, com cenário próprio por fase (estádio, ginásio, museu, biblioteca, praças e instituições), conferido em fontes públicas; onde a referência é fraca, o desenho é genérico e a área do professor registra o que falta confirmar com FUNAC, Museu ou Prefeitura. A jornada termina na Rota da Cultura, com o Museu Histórico e Cultural (Fase 35) e a Biblioteca Maria Batel Ortega (Fase 36), e o Modo Livre desbloqueia ao concluir a escola.</p>
@@ -2536,12 +2536,13 @@ function armRestart(btn,rebind){
     if(!document.body.contains(tools))return;
     tools.innerHTML=original;rebind();
   }
-  var armedAt=performance.now();
-  yes.addEventListener("click",function(){
-    if(performance.now()-armedAt<700)return;
-    done=true;sClick();showCover()});
+  yes.addEventListener("click",function(){done=true;sClick();showCover()});
   no.addEventListener("click",function(){sClick();restore()});
-  setTimeout(restore,5000);
+  /* QA 29/12: 5s era pouco para ler e decidir (criança de 7 anos,
+     leitura fácil, dupla conversando) — a confirmação sumia no
+     meio do pensamento. 20s pensando sem pressa; depois volta ao
+     botão normal, sem sair do jogo. */
+  setTimeout(restore,20000);
 }
 function bindTools(speakText){
   var lb=$("listenBtn");if(lb)lb.addEventListener("click",function(){speak(speakText)});
@@ -3001,7 +3002,7 @@ function qKeyCalc(q){
     [/capoeira mistura|berimbau/,"capoeira"],
     [/quem assiste a peca|na plateia/,"teatro-plateia"],
     [/antes de andar de bicicleta|capacete/,"capacete"],
-    [/corrida do trabalhador acontece|corrida do trabalhador.*1/,"corrida-trabalhador"],
+    [/corrida do trabalhador acontece|corrida do trabalhador[^.]{0,40}1º de maio/,"corrida-trabalhador"],
     [/xadrez|xeque-mate/,"xadrez"],
     [/rosa dos ventos serve|setinha.*letra n|mostrar onde fica o norte/,"mapa-norte"],
     [/caixinha de explicacoes|legenda.*simbolos/,"mapa-legenda"],
@@ -3405,7 +3406,7 @@ function showSeal(){
    (S.age==="79"?"Exploradores 7–9":"Guardiões 10–12")+' · Modo Escola</p>'+
    '<h3 class="sec-title">📋 Relatório da fase</h3>'+
    '<table class="report"><tr><th>Conteúdo</th><th>Erros</th><th>Pontos</th></tr>'+report+'</table>'+
-   ((S.codeRestoredSlot||0)>0?'<p>O código curto guardou o <b>total de erros e o selo</b>; o detalhe por conteúdo da parte restaurada não cabe em 8 caracteres.</p>':"")+
+   ((S.codeRestoredSlot||0)>0?'<p>O código curto guardou o <b>total de erros e o selo</b>; o detalhe por conteúdo da parte restaurada não cabe no código curto.</p>':"")+
    (S.miniAsked?'<p>⚡ <b>Perguntinhas do caminho:</b> '+S.miniCorrect+' de '+S.miniAsked+
      ' certas ('+S.miniErrors+(S.miniErrors===1?" erro":" erros")+') — elas não pesam no selo.</p>':"")+
    '<p>🏅 <b>Como o selo é calculado:</b> ouro com até 1 erro nas principais, prata com 2–3 erros, '+
@@ -4306,8 +4307,92 @@ function genMAT(phase,age,mode,v,tier,place,final){
       "Primeiro o total; só depois tire a parte que já saiu.",
       "Quanto é "+a+" × "+b+"? Depois tire "+c+".");
   }
+  if(older&&mode==="livre"){
+    /* Matemática do Modo Livre com modelos próprios: nas fases com
+       matemática em duas posições, o banco da Escola (10–12) usa os
+       8 modelos de lá, e o Livre repetia modelo com outros números
+       (QA 29/12: fases 3, 25 e 27). Aqui são 8 modelos que não
+       existem na Escola, um degrau acima. */
+    var pickL=(phase+v)%8;
+    if(pickL===0){
+      var totP=[40,50,60,80,100,120][num(seed,0,5)],pctP=[20,30,40,50,60,70,80][num(seed+3,0,6)];
+      var ansP=totP*pctP/100;
+      return Q("A turma juntou "+totP+" tampinhas para o painel de "+place+" e já separou "+pctP+"% delas para a primeira parte.",
+        "Quantas tampinhas foram separadas?",
+        distinctOpts(ansP,[totP-ansP,ansP+10],function(n){return n+" tampinhas"}),0,
+        "Porcentagem dominada: "+pctP+"% de "+totP+" é "+totP+" × "+pctP+" ÷ 100 = "+ansP+" tampinhas.",
+        "Porcentagem é parte de 100: multiplique o total pela porcentagem e divida por 100.",
+        "Quanto é 10% de "+totP+"? Junte as partes de dez em dez até chegar na porcentagem pedida.");
+    }
+    if(pickL===1){
+      var capG=[5,6,7,8,9][num(seed+1,0,4)],fullG=num(seed,3,6),restG=1+num(seed+9,0,capG-2);
+      var totG=capG*fullG+restG;
+      return Q("Para o jogo em "+place+", "+totG+" crianças se dividem em equipes de "+capG+" crianças cada uma.",
+        "Quantas crianças ficam esperando para completar a próxima equipe?",
+        distinctOpts(restG,[capG-restG,restG+2],function(n){return n+" crianças"}),0,
+        "Resto certinho: "+fullG+" equipes de "+capG+" são "+(capG*fullG)+" crianças; "+totG+" − "+(capG*fullG)+" = "+restG+" esperando.",
+        "Monte as equipes completas primeiro; quem sobra é o resto da divisão.",
+        "Quantas crianças cabem em "+fullG+" equipes de "+capG+"? Tire do total.");
+    }
+    if(pickL===2){
+      var nIng=num(seed,3,6),pIng=[8,10,12,15][(phase+v)%4],
+          nPip=num(seed+4,2,5),pPip=[5,6,8][(phase*2+v)%3];
+      var totC=nIng*pIng+nPip*pPip;
+      return Q("Na bilheteria de "+place+", o ingresso custa "+money(pIng)+" e a pipoca custa "+money(pPip)+". A turma comprou "+nIng+" ingressos e "+nPip+" pipocas.",
+        "Quanto a turma gastou ao todo?",
+        distinctOpts(totC,[nIng*pIng+nPip,nIng*(pIng+pPip)],function(n){return money(n)}),0,
+        "Conta completa: "+nIng+" × "+pIng+" = "+(nIng*pIng)+" dos ingressos e "+nPip+" × "+pPip+" = "+(nPip*pPip)+" das pipocas; juntos, "+money(totC)+".",
+        "Calcule cada compra separada e só depois some os dois resultados.",
+        "Quanto custam só os ingressos? E só as pipocas? Some no fim.");
+    }
+    if(pickL===3){
+      var kmCm=num(seed+2,3,9),cmM=num(seed,4,9);
+      return Q("No mapa da viagem a partir de "+place+", cada 1 centímetro vale "+kmCm+" quilômetros de verdade. A dupla mediu "+cmM+" centímetros entre duas cidades.",
+        "Quantos quilômetros são de verdade?",
+        distinctOpts(kmCm*cmM,[kmCm+cmM,kmCm*cmM+kmCm],function(n){return n+" km"}),0,
+        "Escala lida: "+cmM+" cm × "+kmCm+" km por centímetro = "+(kmCm*cmM)+" km de verdade.",
+        "Na escala, cada centímetro do mapa vira o mesmo tanto de quilômetros: multiplique.",
+        "Some "+kmCm+" km para cada centímetro medido, "+cmM+" vezes.");
+    }
+    if(pickL===4){
+      var busPair=[[4,6,12],[6,8,24],[5,6,30],[4,10,20],[6,9,18],[8,12,24],[5,10,10],[9,12,36]][num(seed,0,7)];
+      return Q("Na rodoviária perto de "+place+", um ônibus sai a cada "+busPair[0]+" minutos e outro a cada "+busPair[1]+" minutos. Os dois acabaram de sair juntos.",
+        "Daqui a quantos minutos os dois saem juntos de novo?",
+        distinctOpts(busPair[2],[busPair[0]*busPair[1],busPair[0]+busPair[1]],function(n){return n+" minutos"}),0,
+        "Encontro achado: contando de "+busPair[0]+" em "+busPair[0]+" e de "+busPair[1]+" em "+busPair[1]+", o primeiro número que aparece nas duas contagens é "+busPair[2]+".",
+        "Liste os múltiplos de cada tempo até achar o primeiro número igual nas duas listas.",
+        "Conte de "+busPair[0]+" em "+busPair[0]+" e de "+busPair[1]+" em "+busPair[1]+": onde as contagens se encontram?");
+    }
+    if(pickL===5){
+      var baseT=[6,8,10,12,14,16][num(seed+5,0,5)],altT=num(seed,4,9);
+      return Q("A bandeirinha triangular da festa em "+place+" tem base de "+baseT+" cm e altura de "+altT+" cm.",
+        "Qual é a área da bandeirinha?",
+        distinctOpts(baseT*altT/2,[baseT*altT,baseT+altT],function(n){return n+" cm²"}),0,
+        "Área do triângulo: base × altura ÷ 2 = "+baseT+" × "+altT+" ÷ 2 = "+(baseT*altT/2)+" cm².",
+        "O triângulo é metade de um retângulo de mesma base e altura: multiplique e divida por 2.",
+        "Quanto é "+baseT+" × "+altT+"? A bandeirinha é metade disso.");
+    }
+    if(pickL===6){
+      var denF=[4,5,6,8,10][num(seed+6,0,4)],numF=num(seed+7,1,denF-1),
+          totF=denF*num(seed+8,5,10);
+      var usedF=totF*numF/denF;
+      return Q("A turma tinha "+totF+" folhas coloridas para o mural de "+place+" e já usou "+numF+"/"+denF+" delas.",
+        "Quantas folhas ainda restam?",
+        distinctOpts(totF-usedF,[usedF,totF-usedF+5],function(n){return n+" folhas"}),0,
+        "Fração resolvida: "+numF+"/"+denF+" de "+totF+" é "+usedF+" folhas usadas; "+totF+" − "+usedF+" = "+(totF-usedF)+" restantes.",
+        "Primeiro descubra quantas folhas a fração representa; depois tire do total.",
+        "Divida "+totF+" em "+denF+" partes iguais e pegue "+numF+" partes. Tire do total.");
+    }
+    var velV=[30,40,45,50,60,70,80,90][num(seed+4,0,7)],hrsV=num(seed,2,5);
+    return Q("Na viagem do Modo Livre a partir de "+place+", o ônibus andou "+(velV*hrsV)+" quilômetros em "+hrsV+" horas, sempre no mesmo ritmo.",
+      "Quantos quilômetros ele andou por hora?",
+      distinctOpts(velV,[velV+10,velV-10],function(n){return n+" km por hora"}),0,
+      "Ritmo certinho: "+(velV*hrsV)+" ÷ "+hrsV+" = "+velV+" km por hora.",
+      "Velocidade é a distância dividida pelo tempo, quando o ritmo não muda.",
+      "Divida a distância total pelas "+hrsV+" horas de viagem.");
+  }
   if(older){
-    var pickO=(phase+v+(mode==="livre"?2:0))%8;
+    var pickO=(phase+v)%8;
     if(pickO===0){
       var p1=[4.5,6.5,7.5,5.5,8.5,6][phase%6],p2=[3,4,2.5,5,3.5,4.5][(phase+v)%6],nota=20;
       var troco=Math.round((nota-p1-p2)*100)/100;
@@ -5743,20 +5828,27 @@ function phaseUnlocked(phase,mode){
   if(mode==="livre")return p.livreUnlocked&&phase<=p.livre;
   return phase<=p.unlocked;
 }
-/* Código CURTO e único por partida: NA-XXXX-XXXX (12 símbolos no
-   total, 8 caracteres da partida). Alfabeto de 32 símbolos legíveis,
-   sem O/0/I/1 para não confundir no caderno. Os 7 primeiros
-   caracteres carregam, em base mista: semente aleatória da partida
+/* Código CURTO e único por partida: NA-XXXXX-XXXXX (10 caracteres
+   da partida). Alfabeto de 32 símbolos legíveis, sem O/0/I/1 para
+   não confundir no caderno. Os 9 primeiros caracteres carregam, em
+   base mista e SEM teto escondido: semente aleatória da partida
    (46 mil possibilidades) + dupla livre (os dois nomes, qualquer
-   combinação) + trilha + jornada
-   (fases concluídas escola+livre, 0–72) + pergunta atual (0–6) +
-   total de erros da fase (0–15) + desafio final. O 8º caractere é
-   o verificador (soma ponderada com pesos ímpares): trocar qualquer
-   um caractere faz o código ser recusado. O que não cabe no código
-   curto — itens/avatar comprados, selos detalhados, pontos de
+   combinação ordenada) + trilha + jornada (fases concluídas
+   escola+livre, 0–72) + modo atual + fase atual (inclusive treino
+   em fase já superada, nos dois modos) + pergunta atual (0–6) +
+   total de erros da fase (0–99, exato: na fase jogada do início o
+   máximo alcançável é 22) + estado do desafio final. Cada
+   combinação alcançável desses campos gera um código diferente e
+   restaura exatamente esses campos — sem colisão entre treino e
+   fronteira, entre modos, nem entre contagens de erro. O 10º
+   caractere é o verificador (soma ponderada com pesos ímpares):
+   trocar qualquer um caractere faz o código ser recusado. O que
+   não cabe no código curto — itens/avatar comprados, selos
+   detalhados, detalhe de erros por conteúdo, pontos de
    caminho/bônus e preferências do aparelho — é simplificado ou
    derivado da semente; limites explicados na área do professor.
-   Códigos antigos longos ainda abrem e viram código curto. */
+   Códigos antigos de 8 caracteres (e os longos) ainda abrem com o
+   sentido que tinham e a partida passa a gerar o código de 10. */
 var REWARD_ITEMS=[
  {icon:"📱",name:"Celular da turma",price:250,note:"Para fotografar placas restauradas (de mentirinha, sem internet)."},
  {icon:"🐶",name:"Pet cachorro",price:400,note:"Amigo para cuidar: água, comida, passeio e carinho."},
@@ -5792,19 +5884,18 @@ function spentOf(owned){var t=0;REWARD_ITEMS.forEach(function(it,i){
 function coinBalance(p){return Math.max(0,50*(p.unlocked+p.livre)-spentOf(p.owned||0))}
 var CODE_ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 var CODE_RADIX=[58000,6,2,2,73,7,16,3]; /* dígitos internos do formato anterior */
-function codeChecksum(data7){
+function codeChecksum(data){
   var sum=0;
-  for(var i=0;i<7;i++)sum+=CODE_ALPHA.indexOf(data7[i])*(2*i+1);
+  for(var i=0;i<data.length;i++)sum+=CODE_ALPHA.indexOf(data[i])*(2*i+1);
   return CODE_ALPHA[sum%32];
 }
-/* Formato atual do código curto (v2): guarda a DUPLA LIVRE (os dois
-   nomes, 30 combinações ordenadas) sem alongar o código. O valor
-   empacotado cai numa região que o formato anterior recusava
-   (último dígito interno 1–2 com posição de pergunta 0–5), então
-   códigos antigos continuam abrindo com a dupla padrão da época e
-   códigos novos são reconhecidos sem ambiguidade — com o mesmo
-   caractere verificador de sempre: trocar qualquer um dos 8
-   caracteres faz o código ser recusado. */
+/* Formato anterior do código curto (8 caracteres, v2): guardava a
+   dupla livre e a fronteira da jornada, mas cortava erros (15 no
+   meio da fase, 7 no painel final) e fazia treino em fase antiga
+   colapsar para a fronteira — combinações diferentes geravam o
+   mesmo código. Ele continua sendo LIDO abaixo, com o sentido que
+   tinha, para quem já anotou no caderno; código novo é o de 10
+   caracteres, reconhecido pelo comprimento, sem ambiguidade. */
 var CODE_JOURNEY_N=6944; /* 72 jornadas × 6 perguntas × 16 erros + final */
 function pairIndex(charId,partnerId){
   var ci=0,off=0,k=0;
@@ -5819,82 +5910,90 @@ function pairFromIndex(idx){
 }
 function packCode(){
   var p=(S&&S.prog)?S.prog:ensureProg();
-  var U=Math.max(0,Math.min(36,p.unlocked||0)),
-      L=U>=36?Math.max(0,Math.min(36,p.livre||0)):0;
-  /* fase recém-concluída ainda não registrada conta como concluída */
-  if(S&&S.slot>=6&&!S.registered){
-    if(S.mode==="escola"&&S.phase===U)U=Math.min(36,S.phase+1);
-    if(S.mode==="livre"&&U>=36&&S.phase===L)L=Math.min(36,S.phase+1);
-  }
-  var T=U+L;
+  var U=Math.max(0,Math.min(36,Math.floor(p.unlocked||0))),
+      L=U>=36?Math.max(0,Math.min(36,Math.floor(p.livre||0))):0;
   var charId=S?S.char:selChar;
   var partnerId=S?(S.partner||PAIRS[S.char]):selPartner;
-  var age=S?S.age:selAge;
-  var slot,err=0,finalFlag=0;
-  var frontier=S&&S.slot<6&&((S.mode==="escola"&&S.phase===U&&U<36)||
-    (S.mode==="livre"&&U>=36&&S.phase===L&&L<36));
-  /* Fase da fronteira recém-concluída (slot 6): o código guarda o
-     estado final de verdade — restaurar volta ao painel final, com
-     o botão do selo, e não ao início da fase seguinte. Usa a região
-     do formato que antes era recusada (dígito de pergunta = 6 com
-     jornada < 72), então nenhum código antigo válido muda de
-     sentido. Erros acima de 7 são guardados como 7 (selo bronze de
-     qualquer jeito) para caber semente+dupla+trilha+jornada+final.
-     Treino em fase antiga já superada continua apontando a
-     fronteira, para não apagar o progresso conquistado. */
-  var justFinished=S&&S.slot>=6&&T>=1&&T<72&&
-    ((S.mode==="escola"&&S.phase===U-1)||
-     (S.mode==="livre"&&U>=36&&S.phase===L-1));
-  if(justFinished){
-    var wF=((codeSeed(p)*30+pairIndex(charId,partnerId))*2+
-      (age==="1012"?1:0))*71+(T-1);
-    wF=wF*16+Math.min(7,S.totalErrors||0)*2+(S.finalHit===true?1:0);
-    var fFinal=wF%3;wF=Math.floor(wF/3);
-    var fErr=wF%16;wF=Math.floor(wF/16);
-    var fT=wF%72;wF=Math.floor(wF/72);
-    var fMode=wF%2;wF=Math.floor(wF/2);
-    var fAge=wF%2;wF=Math.floor(wF/2);
-    var fCi=wF%6;var fSeed=Math.floor(wF/6);
-    var vF=((((((fSeed*6+fCi)*2+fAge)*2+fMode)*73+fT)*7+6)*16+fErr)*3+fFinal;
-    var dataF="";
-    for(var jF=0;jF<7;jF++){dataF=CODE_ALPHA[vF%32]+dataF;vF=Math.floor(vF/32)}
-    var rawF=dataF+codeChecksum(dataF);
-    return "NA-"+rawF.slice(0,4)+"-"+rawF.slice(4);
-  }
-  if(frontier){
-    slot=S.slot;err=Math.min(15,S.totalErrors||0);
-  }else if(T>=72){
-    slot=6;err=S?Math.min(15,S.totalErrors||0):0;
-    finalFlag=S&&S.finalHit===true?1:2;
+  if(!CHARS.some(function(c){return c.id===charId}))charId=selChar;
+  if(partnerId===charId||!CHARS.some(function(c){return c.id===partnerId}))
+    partnerId=PAIRS[charId];
+  var age=(S?S.age:selAge)==="1012"?"1012":"79";
+  var mode,phase,slot,err,finalState;
+  if(S){
+    /* estado atual de verdade: modo e fase onde a dupla está —
+       fronteira ou treino em fase já superada, escola ou livre —
+       com a pergunta e o total de erros exatos, sem teto de 7/15 */
+    mode=S.mode==="livre"?"livre":"escola";
+    phase=Math.max(0,Math.min(35,Math.floor(S.phase||0)));
+    slot=Math.max(0,Math.min(6,Math.floor(S.slot||0)));
+    err=Math.max(0,Math.min(99,Math.floor(S.totalErrors||0)));
+    finalState=S.finalHit===true?1:(S.finalHit===false?2:0);
+    /* fase da fronteira recém-concluída ainda não registrada já
+       conta como concluída na jornada guardada */
+    if(slot>=6&&!S.registered){
+      if(mode==="escola"&&phase===U&&U<36)U=phase+1;
+      else if(mode==="livre"&&U>=36&&phase===L&&L<36)L=phase+1;
+    }
   }else{
-    /* código aponta sempre a fronteira da jornada: fase concluída
-       vira início da próxima e treino em fase antiga não apaga o
-       progresso já conquistado */
-    slot=0;
+    /* capa, antes da primeira fase: aponta a fronteira da jornada */
+    mode=U>=36?"livre":"escola";
+    phase=mode==="livre"?Math.min(35,L):Math.min(35,U);
+    slot=0;err=0;finalState=0;
   }
-  var journey=T>=72?6912+err*2+(finalFlag===1?0:1):(T*6+slot)*16+err;
-  var w=((codeSeed(p)*30+pairIndex(charId,partnerId))*2+(age==="1012"?1:0))*CODE_JOURNEY_N+journey;
-  /* dígitos internos do formato anterior, com a marca do formato novo */
-  var dFinal=1+(w%2);w=Math.floor(w/2);
-  var dErr=w%16;w=Math.floor(w/16);
-  var dSlot=w%6;w=Math.floor(w/6);
-  var dT=w%73;w=Math.floor(w/73);
-  var dMode=w%2;w=Math.floor(w/2);
-  var dAge=w%2;w=Math.floor(w/2);
-  var dCi=w%6;var dSeed=Math.floor(w/6);
-  var v=((((((dSeed*6+dCi)*2+dAge)*2+dMode)*73+dT)*7+dSlot)*16+dErr)*3+dFinal;
+  var T=U+L;
+  /* base mista injetiva: cada campo tem faixa própria e nenhum
+     campo é cortado nem derivado de outro, então combinações
+     diferentes de semente+dupla+trilha+jornada+modo+fase+pergunta
+     +erros+desafio nunca geram o mesmo código. O produto das
+     faixas (46827×30×2×73×2×36×7×100×3) cabe nos 9 caracteres de
+     dados em base 32, com o 10º de verificador. */
+  var v=codeSeed(p);
+  v=v*30+pairIndex(charId,partnerId);
+  v=v*2+(age==="1012"?1:0);
+  v=v*73+T;
+  v=v*2+(mode==="livre"?1:0);
+  v=v*36+phase;
+  v=v*7+slot;
+  v=v*100+err;
+  v=v*3+finalState;
   var data="";
-  for(var j=0;j<7;j++){data=CODE_ALPHA[v%32]+data;v=Math.floor(v/32)}
+  for(var j=0;j<9;j++){data=CODE_ALPHA[v%32]+data;v=Math.floor(v/32)}
   var raw=data+codeChecksum(data);
-  return "NA-"+raw.slice(0,4)+"-"+raw.slice(4);
+  return "NA-"+raw.slice(0,5)+"-"+raw.slice(5);
 }
 function makeCode(){return packCode()}
 function unpackCode(rawInput){
   var raw=String(rawInput||"").toUpperCase().replace(/[\s-]/g,"");
-  if(raw.indexOf("NA")===0)raw=raw.slice(2);
-  if(raw.length!==8)return null;
-  for(var i=0;i<8;i++)if(CODE_ALPHA.indexOf(raw[i])<0)return null;
-  if(codeChecksum(raw.slice(0,7))!==raw[7])return null;
+  /* comprimento separa os formatos sem ambiguidade: 10 caracteres
+     é o formato atual, 8 é o anterior (só leitura). O prefixo NA-
+     é o esperado; sem ele, o corpo também é aceito. */
+  var body=null;
+  if(raw.indexOf("NA")===0&&(raw.length===12||raw.length===10))body=raw.slice(2);
+  else if(raw.length===10||raw.length===8)body=raw;
+  else return null;
+  for(var i=0;i<body.length;i++)if(CODE_ALPHA.indexOf(body[i])<0)return null;
+  if(codeChecksum(body.slice(0,-1))!==body[body.length-1])return null;
+  if(body.length===10){
+    var nv=0;
+    for(var nj=0;nj<9;nj++)nv=nv*32+CODE_ALPHA.indexOf(body[nj]);
+    var nFinal=nv%3;nv=Math.floor(nv/3);
+    var nErr=nv%100;nv=Math.floor(nv/100);
+    var nSlot=nv%7;nv=Math.floor(nv/7);
+    var nPhase=nv%36;nv=Math.floor(nv/36);
+    var nMode=nv%2?"livre":"escola";nv=Math.floor(nv/2);
+    var nT=nv%73;nv=Math.floor(nv/73);
+    var nAge=nv%2?"1012":"79";nv=Math.floor(nv/2);
+    var nPair=pairFromIndex(nv%30);var nSeed=Math.floor(nv/30);
+    if(nSeed>=CODE_SEED_N)return null;
+    /* coerência da jornada: código digitado não pula a trava da
+       escola nem do Modo Livre, nem inventa fase não liberada */
+    var nU=Math.min(36,nT),nL=Math.max(0,nT-36);
+    if(nMode==="escola"&&nPhase>Math.min(35,nU))return null;
+    if(nMode==="livre"&&(nU<36||nPhase>Math.min(35,nL)))return null;
+    return stateFromCode(nSeed,nPair[0],nPair[1],nAge,nT,nSlot,nErr,
+      nFinal===1?true:(nFinal===2?false:null),nMode,nPhase);
+  }
+  raw=body;
   var v=0;
   for(var j=0;j<7;j++)v=v*32+CODE_ALPHA.indexOf(raw[j]);
   var vals=[];
@@ -5939,17 +6038,19 @@ function unpackCode(rawInput){
   return stateFromCode(seed%CODE_SEED_N,charId,PAIRS[charId],age,T,slot,err,
     finalFlag===1?true:(finalFlag===2?false:null));
 }
-function stateFromCode(seed,charId,partnerId,age,T,slot,err,finalHit){
-  /* slot 6 = fase recém-concluída: a fase restaurada é a que acabou
-     (T-1 na jornada), não a próxima; slot 0–5 = fase da fronteira */
-  var mode=slot>=6?(T>36?"livre":"escola"):(T>=36?"livre":"escola");
+function stateFromCode(seed,charId,partnerId,age,T,slot,err,finalHit,modeOpt,phaseOpt){
+  /* formato atual guarda modo e fase explicitamente (inclusive
+     treino); formato antigo derivava os dois da jornada: slot 6 =
+     fase recém-concluída (T-1), slot 0–5 = fase da fronteira */
+  var mode=modeOpt||(slot>=6?(T>36?"livre":"escola"):(T>=36?"livre":"escola"));
   var U=Math.min(36,T),L=Math.max(0,T-36);
   var prog={uid:seed,unlocked:U,livre:L,livreUnlocked:T>=36,coins:0,
     owned:0,style:seed%16,goldE:0,silverE:0,goldL:0,silverL:0,
     timer:PREF.timer,extra:PREF.extra};
   prog.coins=coinBalance(prog); /* moedas ganhas voltam inteiras */
-  var phase=slot>=6?(mode==="livre"?Math.min(35,L-1):Math.max(0,U-1))
-    :(mode==="livre"?Math.min(35,L):Math.min(35,U));
+  var phase=(phaseOpt!==undefined&&phaseOpt!==null)?phaseOpt:
+    (slot>=6?(mode==="livre"?Math.min(35,L-1):Math.max(0,U-1))
+    :(mode==="livre"?Math.min(35,L):Math.min(35,U)));
   var st=newState(charId,age,phase,mode,prog,partnerId);
   st.slot=slot;
   st.pos=slot>=6?15:Math.max(0,SLOTS[slot].tile-1);
@@ -5961,7 +6062,12 @@ function stateFromCode(seed,charId,partnerId,age,T,slot,err,finalHit){
   st.finalHit=finalHit;
   st.forkDone=slot>=5;
   st.codeRestoredSlot=slot;
-  if(slot>=6){st.registered=true;st.wasFrontier=true}
+  if(slot>=6){st.registered=true;
+    /* selo de fronteira só quando a fase concluída é a que fechou
+       a jornada guardada; treino em fase antiga é selo de treino,
+       sem somar moedas nem selo de novo */
+    st.wasFrontier=(mode==="escola"&&phase===U-1&&L===0)||
+      (mode==="livre"&&phase===L-1);}
   /* pontos da fase recalculados pela base das perguntas vencidas;
      perguntinha, atalho e bônus de rapidez não cabem no código */
   st.points=slot>=6?Math.max(0,250+(st.finalHit===true?100:15)-Math.min(err,5)*15)
@@ -6007,7 +6113,9 @@ function unpackCodeLong(rawInput){
   st.pos=pos;st.slot=slot;st.points=points;st.visited=[pos];
   st.doneSlots=[0,1,2,3,4,5].map(function(x){return x<slot});
   st.finished=slot>=6;st.reunited=slot>=5;
-  if(slot>=6){st.registered=true;st.wasFrontier=true}
+  if(slot>=6){st.registered=true;
+    st.wasFrontier=(mode==="escola"&&phase===prog.unlocked-1&&prog.livre===0)||
+      (mode==="livre"&&phase===prog.livre-1);}
   for(var e=0;e<6;e++){st.errorsBySlot[e]=err%4;err=Math.floor(err/4)}
   st.totalErrors=st.errorsBySlot.reduce(function(a,b){return a+b},0);
   st.errorsInSlot=slot<6?st.errorsBySlot[slot]:0;
@@ -6346,14 +6454,14 @@ function updateCover(){
   }
   var story=document.querySelector(".story p");
   if(story&&p.unlocked===0){
-    story.innerHTML="Em Nova Andradina, quando o <b>sol bate 40 graus</b>, ele joga <b>raios especiais</b> nas placas: desbotou nomes, histórias e lembranças de praças, bairros, ginásios, museu e biblioteca. A Turma se divide em <b>três duplas livres</b> — você escolhe os dois nomes da sua dupla, qualquer combinação, e as outras se formam com os restantes — e percorre <b>36 fases em 6 rotas</b> — Centro, Cidadania, Bairros, Praças, Esporte e Cultura — com a <b>roleta sorteando as casas de verdade</b>, <b>6 perguntas principais</b> por fase (2 de aquecimento, 3 de pensar e 1 desafio final que <b>vale o dobro</b>) e perguntinhas curtas do caminho. Errou a principal? A pergunta troca, mas o erro fica contado no relatório. Nas rotas finais, um <b>cronômetro suave</b> ajuda a cumprir o cronograma da aula, sem punição. Cada partida tem um <b>código curto e único</b> (NA-____-____) para continuar em qualquer aparelho, sem cadastro. Cada fase tem <b>foco para o professor planejar</b>, 3 perguntinhas temáticas do caminho e caixinha de avaliação sem nota. Conclua a escola e desbloqueie o <b>Modo Livre viagem</b>: Brasil, Mato Grosso do Sul, esporte nacional e atualidades, mais puxado!";
+    story.innerHTML="Em Nova Andradina, quando o <b>sol bate 40 graus</b>, ele joga <b>raios especiais</b> nas placas: desbotou nomes, histórias e lembranças de praças, bairros, ginásios, museu e biblioteca. A Turma se divide em <b>três duplas livres</b> — você escolhe os dois nomes da sua dupla, qualquer combinação, e as outras se formam com os restantes — e percorre <b>36 fases em 6 rotas</b> — Centro, Cidadania, Bairros, Praças, Esporte e Cultura — com a <b>roleta sorteando as casas de verdade</b>, <b>6 perguntas principais</b> por fase (2 de aquecimento, 3 de pensar e 1 desafio final que <b>vale o dobro</b>) e perguntinhas curtas do caminho. Errou a principal? A pergunta troca, mas o erro fica contado no relatório. Nas rotas finais, um <b>cronômetro suave</b> ajuda a cumprir o cronograma da aula, sem punição. Cada partida tem um <b>código curto e único</b> (NA-_____-_____) para continuar em qualquer aparelho, sem cadastro. Cada fase tem <b>foco para o professor planejar</b>, 3 perguntinhas temáticas do caminho e caixinha de avaliação sem nota. Conclua a escola e desbloqueie o <b>Modo Livre viagem</b>: Brasil, Mato Grosso do Sul, esporte nacional e atualidades, mais puxado!";
   }
   if(story&&p.unlocked>0){
     story.innerHTML="Sua jornada já começou, dupla! Progresso: <b>"+p.unlocked+" de 36 fases</b> do Modo Escola"+
       (p.livreUnlocked?" · <b>Modo Livre desbloqueado</b> ("+p.livre+" de 36)":"")+
       " · 🪙 <b>"+p.coins+" moedas</b> · selos 🥇"+(p.goldE+p.goldL)+" 🥈"+(p.silverE+p.silverL)+
       ". Código curto e único da sua partida: <b>"+(S&&S.prog===p?makeCode():"anotado no caderno")+
-      "</b> (NA-____-____) — ele guarda a jornada, as moedas ganhas e os desbloqueios, e nenhuma outra partida gera o mesmo código.";
+      "</b> (NA-_____-_____) — ele guarda a dupla, a trilha, o modo e a fase onde vocês estão, a jornada, a pergunta, os erros exatos, as moedas ganhas e os desbloqueios, e nenhuma combinação diferente gera o mesmo código.";
   }
 }
 function startPhase(phase,mode){
@@ -6641,7 +6749,7 @@ function showSeal(){
    (S.wasFrontier?"":"<br>(fase já concluída antes: selo de treino, sem somar moedas de novo)")+'</p>'+
    '<h3 class="sec-title">📋 Relatório da fase</h3>'+
    '<table class="report"><tr><th>Conteúdo</th><th>Erros</th><th>Pontos</th></tr>'+report+'</table>'+
-   ((S.codeRestoredSlot||0)>0?'<p>O código curto guardou o <b>total de erros e o selo</b>; o detalhe por conteúdo da parte restaurada não cabe em 8 caracteres.</p>':"")+
+   ((S.codeRestoredSlot||0)>0?'<p>O código curto guardou o <b>total de erros e o selo</b>; o detalhe por conteúdo da parte restaurada não cabe no código curto.</p>':"")+
    (S.miniAsked?'<p>⚡ <b>Perguntinhas do caminho:</b> '+S.miniCorrect+' de '+S.miniAsked+
      ' certas ('+S.miniErrors+(S.miniErrors===1?" erro":" erros")+') — elas não pesam no selo.</p>':"")+
    '<p>🏅 <b>Como o selo é calculado:</b> ouro com até 1 erro nas principais, prata com 2–3 erros, '+
@@ -6662,7 +6770,7 @@ function showSeal(){
        .map(function(t){return '<button class="ghostbtn learnBtn">'+t+'</button>'}).join("")+
      '</div><p class="msg ok" id="learnMsg" role="status"></p>':"")+
    '<p>🎯 <b>Foco desta fase:</b> '+focusText(S.phase,S.mode)+'</p>'+evalHtml()+
-   '<p>Anote o <b>código curto e único da sua partida</b> no caderno (só 8 caracteres; ele guarda a jornada, as moedas ganhas e os desbloqueios — e nenhuma outra partida gera o mesmo código):</p>'+
+   '<p>Anote o <b>código curto e único da sua partida</b> no caderno (só 10 caracteres; ele guarda a dupla, a trilha, o modo e a fase onde vocês estão — inclusive treino —, a jornada, a pergunta, os erros exatos, as moedas ganhas e os desbloqueios — e nenhuma combinação diferente gera o mesmo código):</p>'+
    '<div class="codebig" id="codeBig">'+makeCode()+'</div>'+
    '<div class="row"><button class="ghostbtn" id="copyCodeBtn">📋 Copiar o código</button></div>'+nextHtml+
    '<div class="row"><button class="ghostbtn" id="mapBtn2">🗺️ Mapa das fases</button>'+
@@ -6724,7 +6832,7 @@ function buildTeacherDocs(){
    '<p><b>Trava de linhagem:</b> cada pergunta tem etiqueta de assunto e nível. A mesma pergunta '+
    '<b>não se repete na fase nem nas fases seguintes</b> da mesma sessão; quando o assunto volta, '+
    'vem <b>outro item, um degrau acima</b> (aquecimento abaixo, desafio e revisão de rota acima, Modo Livre acima de tudo). '+
-   'Limite honesto: o código curto de 8 caracteres não guarda a linhagem — ao trocar de aparelho pelo código, '+
+   'Limite honesto: o código curto de 10 caracteres não guarda a linhagem — ao trocar de aparelho pelo código, '+
    'a trava recomeça naquele aparelho, sem apagar jornada, moedas nem desbloqueios.</p>'+
    '<p><b>Caixinha de avaliação:</b> ao final de cada fase, 4 perguntinhas de <b>X</b> '+
    '(foco, ponte, revisão e como a dupla se sentiu), <b>sem nota e sem peso no selo</b>. '+
@@ -6771,26 +6879,27 @@ function buildTeacherDocs(){
         (PHASES[idx].fact?PHASES[idx].fact:"Conteúdo geral no cenário do lugar, sem história local inventada.")+'</li>';}
     html+='</ul></details>';
   });
-  html+='<p><b>Código curto e único:</b> formato <b>NA-____-____</b> — só 8 caracteres depois do NA-, '+
-   'agrupados de 4 em 4, sem O, 0, I nem 1, para copiar no caderno sem confundir. Cada partida sorteia uma '+
+  html+='<p><b>Código curto e único:</b> formato <b>NA-_____-_____</b> — só 10 caracteres depois do NA-, '+
+   'agrupados de 5 em 5, sem O, 0, I nem 1, para copiar no caderno sem confundir. Cada partida sorteia uma '+
    '<b>semente aleatória</b> (46 mil possibilidades) que entra no código: duas duplas no mesmo ponto do jogo '+
-   'geram códigos diferentes, e o jogo nunca reaproveita o código de outra partida. O último caractere é o '+
-   '<b>verificador</b>: trocar qualquer um dos 8 caracteres faz o código ser recusado com aviso, sem apagar '+
+   'quase sempre geram códigos diferentes. O último caractere é o '+
+   '<b>verificador</b>: trocar qualquer um dos 10 caracteres faz o código ser recusado com aviso, sem apagar '+
    'o progresso atual. Sem servidor não há registro central de códigos — a unicidade vem da semente '+
    'combinada ao progresso (numa turma de 30, mesmo com todas no mesmo ponto, a chance de dois códigos '+
    'iguais fica abaixo de 1%).</p>'+
    '<p><b>O que o código curto guarda:</b> a dupla livre (os dois nomes escolhidos), trilha, jornada (fases concluídas da escola e do '+
-   'Modo Livre, com o desbloqueio), pergunta atual da fase da fronteira e total de erros dessa fase (para o '+
-   'selo continuar honesto). Fase recém-concluída também volta ao <b>painel final, com o botão do selo</b> — '+
-   'nesse estado, erros acima de 7 são guardados como 7 (selo bronze de qualquer jeito) para caber tudo em 8 caracteres. As <b>moedas ganhas</b> (50 por fase) são derivadas da jornada e voltam inteiras. '+
-   '<b>Limites honestos de caber em 8 caracteres:</b> itens e avatar comprados não cabem — ao restaurar, as '+
+   'Modo Livre, com o desbloqueio), modo e fase atuais — inclusive <b>treino em fase já superada</b>, nos dois modos —, '+
+   'pergunta atual e <b>total de erros exato</b> dessa fase, sem teto escondido (para o selo continuar honesto). '+
+   'Cada combinação de dupla, trilha, modo, fase/jornada, pergunta e erros gera um código diferente e restaura '+
+   'exatamente esse estado: treino não colapsa para a fronteira e contagens de erro diferentes nunca dividem o mesmo código. '+
+   'Fase recém-concluída também volta ao <b>painel final, com o botão do selo</b>, com os erros exatos. As <b>moedas ganhas</b> (50 por fase) são derivadas da jornada e voltam inteiras. '+
+   '<b>Limites honestos de caber em 10 caracteres:</b> itens e avatar comprados não cabem — ao restaurar, as '+
    'moedas voltam inteiras para escolher de novo e a roupa/fundo do avatar volta ao padrão derivado da '+
    'partida; selos detalhados por fase, detalhe de erros por conteúdo, pontos de perguntinha/atalho/bônus '+
    'e preferências do aparelho (som, acessibilidade, cronômetro) também não cabem e são recalculados ou '+
-   'ajustados no aparelho. A dupla volta para a casa anterior à estação da pergunta atual, e treino em fase '+
-   'antiga não substitui a fronteira da jornada no código; as outras duas duplas voltam a se formar com os '+
-   'restantes na ordem padrão (a mistura feita na capa não cabe no código). Códigos antigos longos, de quem já tinha anotado, '+
-   'ainda abrem e a partida passa a gerar o código curto. Sugestão: o aluno anota no caderno a data, a aula '+
+   'ajustados no aparelho. A dupla volta para a casa anterior à estação da pergunta atual; as outras duas duplas voltam a se formar com os '+
+   'restantes na ordem padrão (a mistura feita na capa não cabe no código). Códigos antigos de 8 caracteres — e os longos —, de quem já tinha anotado, '+
+   'ainda abrem com o sentido que tinham e a partida passa a gerar o código de 10 caracteres. Sugestão: o aluno anota no caderno a data, a aula '+
    'e o código; o professor pode guardar a lista da turma. Relatório é só da dupla, <b>sem ranking público</b>.</p>'+
    '<h3 class="sec-title">🗺️ Fidelidade dos lugares (36 fases)</h3>'+
    '<p>Cada fase tem cenário próprio, ajustado a partir de imagens de reportagem, sites oficiais e mapas dos '+
@@ -6852,7 +6961,7 @@ function buildTeacherDocs(){
    '<p><b>Revisão profissional de fechamento:</b> as 36 fases × 2 trilhas × 2 modos foram conferidas por '+
    'auditoria automática e leitura adversarial — banco sem repetição na fase (principal, perguntinha, troca e '+
    'recuperação compartilham o registro), resposta única, contas recalculadas, português e gramática '+
-   'conferidos (sujeito, predicado e objeto direto só com verbo transitivo), código curto testado em mais de 18 mil combinações e adulterações, com troca de um caractere sempre recusada, loja e moedas recalculadas (1.800 ao concluir '+
+   'conferidos (sujeito, predicado e objeto direto só com verbo transitivo), código curto testado em mais de 8,8 milhões de combinações de dupla, trilha, modo, fase/jornada, pergunta, erros e semente — sem colisão e com restauração exata, inclusive treino e erros acima dos tetos antigos — e em adulterações, com troca de um caractere sempre recusada e códigos antigos de 8 caracteres ainda abrindo, loja e moedas recalculadas (1.800 ao concluir '+
    'a escola, base acessível a todos) e fatos locais reconferidos nas fontes. Divergência entre fontes não '+
    'vira afirmação: fica registrada em “a confirmar”. Reteste jogando e clicando (29/12/2026): as 36 fases '+
    'da escola e a 1ª do Modo Livre foram jogadas do início ao selo — roleta, perguntinhas, bifurcação, '+
@@ -6895,7 +7004,7 @@ function buildTeacherDocs(){
   cg.addEventListener("click",function(){
     var st=parseCode($("codeInput").value),msg=$("codeMsg");
     if(!st){msg.className="msg err";
-      msg.textContent="Código não reconhecido — confira os 8 caracteres depois do NA- (o código não usa O, 0, I nem 1). Seu progresso atual não foi apagado.";
+      msg.textContent="Código não reconhecido — confira os 10 caracteres depois do NA- (o código não usa O, 0, I nem 1; código antigo tem 8). Seu progresso atual não foi apagado.";
       sTry();return}
     msg.className="msg ok";msg.textContent="Código aceito! Jornada restaurada pelo código curto e único.";
     sGood();
@@ -6936,7 +7045,7 @@ function buildTeacherDocs(){
   var extra=document.createElement("div");
   extra.innerHTML='<h2>A jornada completa</h2><ul>'+
    '<li>São <b>36 fases em 6 rotas</b>: Centro, Cidadania, Bairros, Praças, Esporte e Cultura. A fase seguinte libera ao concluir a anterior — sem pular etapa.</li>'+
-   '<li>Seu <b>código curto é único</b>: NA-____-____, só 8 caracteres, com semente aleatória da partida e caractere verificador. Ele guarda a jornada, a pergunta atual, as moedas ganhas e os desbloqueios. Anote no caderno!</li>'+
+   '<li>Seu <b>código curto é único</b>: NA-_____-_____, só 10 caracteres, com semente aleatória da partida e caractere verificador. Ele guarda a dupla, a trilha, o modo e a fase onde vocês estão (inclusive treino), a jornada, a pergunta atual, os erros exatos, as moedas ganhas e os desbloqueios. Anote no caderno!</li>'+
    '<li>Nas <b>rotas finais</b> (Esporte e Cultura) entra um <b>cronômetro suave</b> com meta de 6 minutos, para ajudar a cumprir o cronograma da aula. Estourou? Sem punição: só não vem o bônus de rapidez. O professor pode desligar e ligar tempo extra.</li>'+
    '<li>O <b>Modo Livre viagem</b> 🚀 desbloqueia ao concluir as 36 fases da escola: a escola é a raiz e o Livre é a viagem — esporte nacional, geografia e história do Brasil, atualidades e história/cultura de Mato Grosso do Sul, sem perder português e matemática, com trava por fase e de linhagem.</li>'+
    '<li><b>Versão 2.0:</b> cada fase tem foco escrito para o professor planejar (maioria no foco, ponte com outra matéria, revisão leve e revisão ao fim da rota), 3 perguntinhas temáticas do caminho por fase e caixinha de avaliação de X ao final, sem nota e sem peso no selo.</li>'+
@@ -6950,11 +7059,11 @@ function buildTeacherDocs(){
   var storyH=document.querySelector(".story h2");
   if(storyH)storyH.textContent="Devolva a cor e a sombra à Cidade Sorriso — em dupla!";
   var storyP=document.querySelector(".story p");
-  if(storyP)storyP.innerHTML="Em Nova Andradina, quando o <b>sol bate 40 graus</b>, ele joga <b>raios especiais</b> nas placas: desbotou nomes, histórias e lembranças de praças, bairros, ginásios, museu e biblioteca. A Turma se divide em <b>três duplas livres</b> — você escolhe os dois nomes da sua dupla, qualquer combinação, e as outras se formam com os restantes — e percorre <b>36 fases em 6 rotas</b> — Centro, Cidadania, Bairros, Praças, Esporte e Cultura — com a <b>roleta sorteando as casas de verdade</b>, <b>6 perguntas principais</b> por fase (2 de aquecimento, 3 de pensar e 1 desafio final que <b>vale o dobro</b>) e perguntinhas curtas do caminho. Errou a principal? A pergunta troca, mas o erro fica contado no relatório. Nas rotas finais, um <b>cronômetro suave</b> ajuda a cumprir o cronograma da aula, sem punição. Cada partida tem um <b>código curto e único</b> (NA-____-____) para continuar em qualquer aparelho, sem cadastro. Cada fase tem <b>foco para o professor planejar</b>, 3 perguntinhas temáticas do caminho e caixinha de avaliação sem nota. Conclua a escola e desbloqueie o <b>Modo Livre viagem</b>: Brasil, Mato Grosso do Sul, esporte nacional e atualidades, mais puxado!";
+  if(storyP)storyP.innerHTML="Em Nova Andradina, quando o <b>sol bate 40 graus</b>, ele joga <b>raios especiais</b> nas placas: desbotou nomes, histórias e lembranças de praças, bairros, ginásios, museu e biblioteca. A Turma se divide em <b>três duplas livres</b> — você escolhe os dois nomes da sua dupla, qualquer combinação, e as outras se formam com os restantes — e percorre <b>36 fases em 6 rotas</b> — Centro, Cidadania, Bairros, Praças, Esporte e Cultura — com a <b>roleta sorteando as casas de verdade</b>, <b>6 perguntas principais</b> por fase (2 de aquecimento, 3 de pensar e 1 desafio final que <b>vale o dobro</b>) e perguntinhas curtas do caminho. Errou a principal? A pergunta troca, mas o erro fica contado no relatório. Nas rotas finais, um <b>cronômetro suave</b> ajuda a cumprir o cronograma da aula, sem punição. Cada partida tem um <b>código curto e único</b> (NA-_____-_____) para continuar em qualquer aparelho, sem cadastro. Cada fase tem <b>foco para o professor planejar</b>, 3 perguntinhas temáticas do caminho e caixinha de avaliação sem nota. Conclua a escola e desbloqueie o <b>Modo Livre viagem</b>: Brasil, Mato Grosso do Sul, esporte nacional e atualidades, mais puxado!";
   var codeLabel=document.querySelector(".codebox label");
   if(codeLabel)codeLabel.textContent="Digite o código curto e único da sua partida (anotado no caderno)";
   $("codeInput").setAttribute("maxlength","40");
-  $("codeInput").setAttribute("placeholder","NA-____-____");
+  $("codeInput").setAttribute("placeholder","NA-_____-_____");
   $("codeInput").addEventListener("keydown",function(e){
     if(e.key==="Enter"){e.preventDefault();$("codeGo").click();}
   });
@@ -7072,7 +7181,7 @@ function buildObjectiveSheet(){
    '<h3 class="sec-title">O que o jogo faz</h3><ul>'+
    '<li>Apoia a <b>revisão e a prática</b> de português, matemática, geografia, história local e cidadania, por missões em lugares reais de Nova Andradina.</li>'+
    '<li>Ajuda o <b>professor a conduzir a aula</b>: fases de 5 a 7 minutos, cronograma para a aula de 40 minutos, documentação por rota e relatório por conteúdo.</li>'+
-   '<li>Registra o progresso por <b>código curto e único</b> de cada partida (NA-____-____, só 8 caracteres), sem cadastro e sem ranking público.</li>'+
+   '<li>Registra o progresso por <b>código curto e único</b> de cada partida (NA-_____-_____, só 10 caracteres), sem cadastro e sem ranking público.</li>'+
    '<li>Desenha a inclusão desde o início: Caio, autista, protagonista com rotina previsível e opção de baixar o estímulo; Sofia, com DM1, joga, decide e lidera, com sensor visível de forma natural e ponto discreto de cuidado.</li></ul>'+
    '<h3 class="sec-title">O que o jogo NÃO faz</h3><ul>'+
    '<li>Não substitui o <b>conteúdo, o currículo, o livro, a explicação nem a avaliação</b> do professor.</li>'+
@@ -7135,7 +7244,7 @@ function buildObjectiveSheet(){
     div.innerHTML='<h3 class="sec-title">🎯 Objetivo — o que faz e o que não faz</h3>'+
      '<p><b>Idealizador/autor: Carlos Eduardo Azevedo Rodrigues.</b> O jogo apoia revisão e prática de '+
      'português, matemática, geografia, história local e cidadania por missões em Nova Andradina, ajuda o professor '+
-     'a conduzir a aula e registra progresso por código curto e único (NA-____-____). <b>Não</b> substitui conteúdo, currículo, livro, '+
+     'a conduzir a aula e registra progresso por código curto e único (NA-_____-_____). <b>Não</b> substitui conteúdo, currículo, livro, '+
      'explicação nem avaliação do professor; não diagnostica; não decide dose/tratamento; não expõe criança.</p>'+
      '<p>♿ <b>Acessibilidade:</b> legenda completa, áudio opcional, som/movimento desligáveis, baixo estímulo, '+
      'alto contraste, leitura fácil, tempo extra e cronômetro desligável no botão ♿ do topo. Libras nas instruções '+
@@ -7158,7 +7267,7 @@ function buildObjectiveSheet(){
       var line=document.createElement("p");
       line.id="routineLine";line.className="routineLine";
       var spinBtn=$("spinBtn");
-      line.textContent=(spinBtn&&(spinBtn.textContent||"").indexOf("Girar")>=0)
+      line.textContent=(spinBtn&&spinBtn.innerText.indexOf("Girar")>=0)
         ?"🧩 Agora: girar a roleta → andar juntinho → perguntinha do caminho → pergunta principal. Sem surpresa escondida."
         :"🧩 Agora: "+(S.legMiniDone?"abrir a pergunta principal":"perguntinha do caminho e depois a pergunta principal")+". Sem surpresa escondida.";
       if(!(S.phase===0&&S.mode==="escola")){
@@ -7276,7 +7385,7 @@ function renderReward(focusSel){
    '<p>🐾 Pet é compromisso: água, comida, passeio e carinho todo dia. 🚲 Bike e patinete: capacete sempre e adulto por perto. '+
    'Apresente sua criação à turma e conte por que escolheu cada item!</p>'+
    '<p>Seu <b>código curto e único</b> guarda a jornada e as <b>moedas ganhas</b>. Os itens e o avatar '+
-   'escolhidos não cabem em 8 caracteres: se restaurar em outro aparelho, as moedas voltam inteiras para '+
+   'escolhidos não cabem no código curto: se restaurar em outro aparelho, as moedas voltam inteiras para '+
    'escolher de novo. O código não muda ao comprar — anote o de sempre:</p>'+
    '<div class="codebig" id="rewardCode">'+(typeof packCode==="function"?packCode():"—")+'</div>';
   /* depois de comprar/devolver/trocar, o foco volta para o mesmo
@@ -7324,27 +7433,6 @@ document.addEventListener("DOMContentLoaded",function(){
 </script>
 
 <script>
-(function(){
-  var K="na-jogo", VALIDADE=12*60*60*1000;
-  var original=history.replaceState.bind(history);
-  history.replaceState=function(s,t,url){
-    try{
-      if(String(url).indexOf("#jogo=")===0)
-        localStorage.setItem(K,JSON.stringify({t:Date.now(),h:url}));
-      else if(url==="#") localStorage.removeItem(K);
-    }catch(e){}
-    try{original(s,t,url)}catch(e){}
-  };
-  if(location.hash.indexOf("#jogo=")!==0){
-    try{
-      var d=JSON.parse(localStorage.getItem(K));
-      if(d&&Date.now()-d.t<VALIDADE) location.hash=d.h;
-    }catch(e){}
-  }
-})();
-</script>
-
-<script>
 "use strict";
 /* ================================================================
    PENSAR SEM PRESSA + VOLTAR DE ONDE PAROU
@@ -7353,13 +7441,50 @@ document.addEventListener("DOMContentLoaded",function(){
    bônus, sem punição). E se a página recarregar no meio da partida
    (WebView, bateria, toque acidental), o estado da fase e da
    pergunta aberta é restaurado automaticamente: ele fica guardado
-   no fragmento da própria página, atualizado a cada troca de
-   painel, a cada resposta e ao sair de vista. Sair de propósito
-   pelo "Recomeçar" confirmado limpa esse retorno. O código curto
-   do caderno continua valendo para trocar de aparelho.
+   no fragmento da própria página E no navegador do aparelho
+   (validade de 12 horas), atualizado a cada troca de painel, a
+   cada resposta e ao sair de vista. Se o celular descartar a
+   página parada (bateria fraca, pouca memória) e o jogo for
+   reaberto pelo link original, pelo WhatsApp ou pelo arquivo —
+   sem o fragmento no endereço — o retorno guardado no aparelho
+   volta à mesma pergunta, sem recomeçar. Sair de propósito pelo
+   "Recomeçar" confirmado limpa esse retorno. O código curto do
+   caderno continua valendo para trocar de aparelho.
    ================================================================ */
 (function(){
   var lastSaved="";
+  var STORE_KEY="na-jogo",STORE_TTL=12*60*60*1000;
+  var lastStoredHash="",lastStoredAt=0;
+  /* grava o retorno no aparelho; onde o armazenamento é recusado
+     (aba anônima, visualizador que bloqueia), o fragmento do
+     endereço e o código curto seguem valendo, sem erro na tela */
+  function storeSaved(hash){
+    var now=Date.now();
+    if(hash===lastStoredHash&&now-lastStoredAt<60000)return;
+    lastStoredHash=hash;lastStoredAt=now;
+    var raw=JSON.stringify({t:now,h:hash});
+    try{window.localStorage.setItem(STORE_KEY,raw)}catch(e){}
+    try{window.sessionStorage.setItem(STORE_KEY,raw)}catch(e){}
+  }
+  function clearStored(){
+    lastStoredHash="";lastStoredAt=0;
+    try{window.localStorage.removeItem(STORE_KEY)}catch(e){}
+    try{window.sessionStorage.removeItem(STORE_KEY)}catch(e){}
+  }
+  function readStored(){
+    var raw=null;
+    try{raw=window.localStorage.getItem(STORE_KEY)}catch(e){}
+    if(!raw){try{raw=window.sessionStorage.getItem(STORE_KEY)}catch(e){}}
+    if(!raw)return "";
+    try{
+      var d=JSON.parse(raw),now=Date.now();
+      if(d&&typeof d.h==="string"&&d.h.indexOf("#jogo=")===0&&
+         typeof d.t==="number"&&now-d.t<STORE_TTL&&d.t-now<STORE_TTL)
+        return d.h;
+    }catch(e){}
+    clearStored();
+    return "";
+  }
   function screenKind(){
     if($("sealBtn"))return "final";
     if($("contBtn"))return "advance";
@@ -7396,30 +7521,46 @@ document.addEventListener("DOMContentLoaded",function(){
         turns:S.turns,finished:S.finished,reunited:S.reunited,
         visited:S.visited,registered:!!S.registered,
         codeRestoredSlot:S.codeRestoredSlot||0,
+        /* cronômetro suave não zera ao recarregar: o tempo já
+           corrido volta junto (recarregar não renova o bônus) */
+        timerElapsed:(typeof timerElapsed==="function")?timerElapsed():0,
+        timerPaused:!!S.timerPausedAt,
         prog:{uid:p.uid,unlocked:p.unlocked,livre:p.livre,
           livreUnlocked:!!p.livreUnlocked,owned:p.owned||0,
           style:p.style||0,goldE:p.goldE||0,silverE:p.silverE||0,
           goldL:p.goldL||0,silverL:p.silverL||0,
-          timer:p.timer!==false,extra:!!p.extra}};
+          timer:p.timer!==false,extra:!!p.extra,
+          /* trava de linhagem sobrevive ao recarregar: só as
+             etiquetas curtas de conceito/material/palavra das
+             últimas fases (as longas de texto exato incharia o
+             retorno e são a parte suave da trava) */
+          lineage:Array.isArray(p.lineage)?p.lineage.slice(-3).map(function(e){
+            return{key:String(e.key||"").slice(0,24),
+              tags:(e.tags||[]).filter(function(t){
+                return typeof t==="string"&&t.length<=60}).slice(0,24)}}):[]}};
       var hash="#jogo="+encodeURIComponent(JSON.stringify(data));
+      /* aparelho primeiro: mesmo se o endereço for reaberto sem o
+         fragmento, a partida volta daqui */
+      storeSaved(hash);
       if(hash===lastSaved)return;
-      /* o celular descarta a pagina parada e reabre pelo link
-         original, sem o #jogo=: guarda tambem no armazenamento do
-         aparelho, com validade de 12 horas (aparelho compartilhado:
-         partida velha nao espera a proxima dupla; Recomecar limpa) */
-      var packed=JSON.stringify({t:Date.now(),h:hash});
-      try{localStorage.setItem("na-jogo",packed)}catch(e2){}
-      try{sessionStorage.setItem("na-jogo",packed)}catch(e2){}
-      try{history.replaceState(null,"",hash)}
-      catch(e2){try{location.hash=hash}catch(e3){}}
       lastSaved=hash;
+      /* QA 29/12: em iframe sandboxed o replaceState pode ser
+         recusado (ou ignorado) e o retorno automático morria em
+         silêncio — recarregar voltava à capa. Se o fragmento não
+         ficou gravado, grava direto no location.hash. */
+      try{history.replaceState(null,"",hash)}catch(e){}
+      if(location.hash!==hash){
+        try{location.hash=hash.slice(1)}catch(e){}
+      }
     }catch(e){}
   }
   function clearSaved(){
     lastSaved="";
-    try{localStorage.removeItem("na-jogo")}catch(e){}
-    try{sessionStorage.removeItem("na-jogo")}catch(e){}
+    clearStored();
     try{history.replaceState(null,"","#")}catch(e){}
+    if(location.hash.indexOf("#jogo=")===0){
+      try{location.hash=""}catch(e){}
+    }
   }
   /* salva a cada troca de painel e de tempos em tempos (resposta
      dada troca só a barra de ferramentas, sem trocar o painel) */
@@ -7436,29 +7577,35 @@ document.addEventListener("DOMContentLoaded",function(){
   /* compra/devolucao/troca de avatar na recompensa salva na hora */
   window.addEventListener("na-reward-changed",saveState);
   window.addEventListener("pagehide",saveState);
+  document.addEventListener("freeze",saveState);
+  /* resposta dada troca só a barra/feedback, sem trocar o painel:
+     salva logo depois de cada toque, sem esperar o intervalo —
+     se o celular fechar a página em seguida, nada se perde.
+     Sair pelo Recomeçar confirmado limpa antes e este salvamento
+     não roda fora da partida (saveState confere "playing"). */
+  document.addEventListener("click",function(){
+    setTimeout(saveState,0);
+  },true);
 
   /* retorno automático: recarregou no meio, volta à mesma fase e
      à mesma pergunta, sem perder o que a dupla já fez */
   function restore(){
-    var m=String(location.hash||"").match(/^#jogo=(.+)$/);
-    var d=null;
-    if(m){try{d=JSON.parse(decodeURIComponent(m[1]))}catch(e){d=null}}
-    if(!d){
-      var saved=null;
-      try{saved=localStorage.getItem("na-jogo")}catch(e){}
-      if(!saved){try{saved=sessionStorage.getItem("na-jogo")}catch(e){}}
-      if(!saved)return;
-      var packed=null;
-      try{packed=JSON.parse(saved)}catch(e){}
-      if(!packed||typeof packed.h!=="string"||
-         !(Date.now()-(packed.t||0)<12*60*60*1000)){
-        try{localStorage.removeItem("na-jogo")}catch(e){}
-        try{sessionStorage.removeItem("na-jogo")}catch(e){}
-        return;
-      }
-      var m2=packed.h.match(/^#jogo=(.+)$/);
-      if(!m2)return;
-      try{d=JSON.parse(decodeURIComponent(m2[1]))}catch(e){return}
+    /* endereço com retorno manda (link colado); sem ele, vale o
+       retorno guardado no aparelho nas últimas 12 horas — é o
+       caso de reabrir pelo link original depois que o celular
+       descartou a página parada */
+    var source=String(location.hash||"");
+    var fromStored=false;
+    if(source.indexOf("#jogo=")!==0){
+      source=readStored();
+      fromStored=!!source;
+    }
+    var m=source.match(/^#jogo=(.+)$/);
+    if(!m)return;
+    var d;
+    try{d=JSON.parse(decodeURIComponent(m[1]))}catch(e){
+      if(fromStored)clearStored();
+      return;
     }
     if(!d||d.v!==1)return;
     if(typeof d.phase!=="number"||d.phase<0||d.phase>35)return;
@@ -7504,6 +7651,16 @@ document.addEventListener("DOMContentLoaded",function(){
         prog.silverL=Math.max(0,prog.livre-prog.goldL);
         if(prog.goldL>prog.livre)prog.goldL=prog.livre;}
       prog.coins=coinBalance(prog);
+      /* linhagem guardada: só chave no formato fase|modo|trilha e
+         etiquetas curtas de texto, sem HTML */
+      prog.lineage=[];
+      if(Array.isArray(dp.lineage))dp.lineage.slice(-3).forEach(function(e){
+        if(!e||typeof e.key!=="string"||
+           !/^\d{1,2}\|(escola|livre)\|(79|1012)$/.test(e.key))return;
+        var tags=Array.isArray(e.tags)?e.tags.filter(function(t){
+          return typeof t==="string"&&t.length<=60&&
+            t.indexOf("<")<0}).slice(0,24):[];
+        prog.lineage.push({key:e.key,tags:tags});});
       var others=null;
       if(Array.isArray(d.others)&&d.others.length===4&&
          d.others.every(function(id){return ids.indexOf(id)>=0&&
@@ -7575,10 +7732,28 @@ document.addEventListener("DOMContentLoaded",function(){
       if(!st.visited.length)st.visited=[st.pos];
       st.registered=d.registered===true;
       st.codeRestoredSlot=num(d.codeRestoredSlot,0,6,0);
-      st.timerStart=0;st.timerPausedAt=0;st.timerPausedTotal=0;
+      /* tempo já corrido do cronômetro suave volta junto */
+      var elapsedSaved=num(d.timerElapsed,0,3600,0);
+      st.timerStart=elapsedSaved?Date.now()-elapsedSaved*1000:0;
+      /* pausa de cuidado continua pausada depois do retorno */
+      st.timerPausedAt=(d.timerPaused===true&&elapsedSaved)?Date.now():0;
+      st.timerPausedTotal=0;
       st.timerSheetPausedAt=0;
       PROG=prog;
       startGame(st,"Voltamos de onde a dupla parou! 💙 Nada se perdeu: é só seguir pensando sem pressa.");
+      /* QA 29/12: a lista do que já foi perguntado (para a trava
+         de pergunta parecida) não voltava do retorno — só as
+         chaves. Reconstrói a lista a partir dos bancos da fase
+         cujas chaves estão no registro guardado. */
+      try{
+        var pool=[];
+        if(BANK[st.age])BANK[st.age].forEach(function(arr){
+          (arr||[]).forEach(function(q){pool.push(q)})});
+        if(MINI[st.age])MINI[st.age].forEach(function(q){pool.push(q)});
+        if(RECOVERY[st.age])RECOVERY[st.age].forEach(function(q){pool.push(q)});
+        st.askedList=pool.filter(function(q){
+          return st.asked&&st.asked[qKey(q)]});
+      }catch(e){}
       if(d.screen==="question"&&st.slot<6)renderQuestion(false);
       else if(d.screen==="swap"&&st.slot<6){st.current=null;renderQuestion(true)}
       else if(d.screen==="recovery"&&st.slot===5)renderRecovery();
@@ -7591,7 +7766,12 @@ document.addEventListener("DOMContentLoaded",function(){
       else if(d.screen==="final"||st.finished)renderFinalPanel();
       say("Voltamos de onde parou, dupla! 💙",2400);
       saveState();
-    }catch(e){/* retorno impossível: a capa e o código seguem valendo */}
+    }catch(e){
+      /* retorno impossível: a capa e o código seguem valendo; o
+         guardado no aparelho sai para não tentar de novo a cada
+         abertura */
+      if(fromStored)clearStored();
+    }
   }
   restore();
 })();
