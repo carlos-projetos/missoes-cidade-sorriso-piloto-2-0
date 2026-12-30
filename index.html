@@ -80,7 +80,7 @@ body.playing .hud .brand{background:rgba(255,253,244,.94);border:3px solid #fff;
 @keyframes tagFloat{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(6px) rotate(1deg)}}
 .cover .title{position:absolute;left:16px;right:16px;bottom:42px;z-index:2;color:#fff;pointer-events:none}
 .cover .title h1{margin:0;font-size:clamp(30px,7.4vw,54px);line-height:.98;text-shadow:0 3px 0 rgba(7,60,70,.55),0 10px 26px rgba(0,0,0,.4)}
-.cover .title p{margin:5px 0 0;font-weight:900;font-size:clamp(15px,3.4vw,20px);color:#ffe89a;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.cover .title p{margin:5px 0 0;font-weight:900;font-size:clamp(15px,3.4vw,20px);color:#ffe89a;text-shadow:0 1px 0 rgba(7,60,70,.85),0 2px 3px rgba(0,0,0,.75),0 4px 14px rgba(0,0,0,.65)}
 .story{background:var(--paper);border:3px solid #fff;border-radius:24px;padding:17px 19px;margin:-24px 12px 0;position:relative;z-index:3;box-shadow:var(--shadow)}
 .story h2{margin:0 0 6px;font-size:clamp(23px,4.8vw,32px);color:var(--teal-d);line-height:1.1}
 .story p{margin:0;font-size:clamp(16px,3.2vw,19px);font-weight:700;line-height:1.48}
@@ -629,11 +629,15 @@ body.walk-direct .compBob,body.walk-direct .eye,body.walk-direct .wheelSpin{
 .phaseBtn.open{border-color:var(--sun)}
 .phaseBtn.locked{opacity:.62;filter:saturate(.5)}
 .phaseBtn.livre.open{border-color:var(--purple)}
-.timerwrap{position:absolute;z-index:24;left:8px;right:8px;top:calc(112px + env(safe-area-inset-top,0px));
+/* QA 30/12 rodada-c: z24 ficava atras do painel (z25) e o botao
+   Pausar so tinha uma tirinha clicavel; pill acima do painel e
+   respiro no topo do painel enquanto o cronometro esta visivel */
+.timerwrap{position:absolute;z-index:26;left:8px;right:8px;top:calc(112px + env(safe-area-inset-top,0px));
   display:flex;align-items:center;gap:9px;background:rgba(255,253,244,.96);border:3px solid #fff;
   border-radius:999px;padding:6px 14px 6px 12px;box-shadow:0 6px 16px rgba(90,45,0,.25)}
 @media(min-width:900px){.timerwrap{right:474px}}
 .timerwrap.hidden{display:none}
+@media(max-width:899px){body.timer-on .panel{padding-top:66px}}
 .timerlabel{font-family:"Baloo 2";font-weight:800;font-size:19px;color:var(--teal-d);white-space:nowrap}
 .timerbar{flex:1;height:16px;border-radius:99px;background:#eee2c4;border:2px solid #fff;overflow:hidden}
 .timerbar i{display:block;height:100%;width:0%;border-radius:99px;
@@ -5869,16 +5873,23 @@ function genRecovery(phase,age,mode,avoidTags,avoidQs){
         "Primeiro todas as cadeiras; depois tire as ocupadas.",
         "Quantas cadeiras são ao todo? Tire as ocupadas.");
     }else if(i===1){
-      var price=4+((phase+i+shift)%4),money2=price*a+5;
+      var price=4+((phase+i+shift)%4),
+          /* QA 30/12 rodada-c: (phase*2+i+shift)%6 so caia em indice
+             impar (sobra so 5/9/13) e os dois distratores eram muito
+             maiores que a sobra (correta = menor em 84,5%, espelho do
+             balanceNumericOpts nao alcancava). Sobra gira os 6 valores
+             e um distrator fica perto, alternando o lado. */
+          sobra=[3,5,7,9,11,13][(phase*5+i*2+shift)%6],money2=price*a+sobra,
+          near=(phase+shift)%2?sobra+2:Math.max(1,sobra-2);
       q=Q("Recuperação rápida da dupla!",
         a+" ingressos custam R$ "+price+" cada um. A turma tem R$ "+money2+". Quanto sobra depois de pagar?",
-        distinctOpts(5,[price*a,money2-price],function(n){return "R$ "+n}),0,
-        a+" × "+price+" = "+(price*a)+" e "+money2+" − "+(price*a)+" = R$ 5.",
+        distinctOpts(sobra,[price*a,near],function(n){return "R$ "+n}),0,
+        a+" × "+price+" = "+(price*a)+" e "+money2+" − "+(price*a)+" = R$ "+sobra+".",
         "Primeiro o total dos ingressos; depois tire do dinheiro da turma.",
         "Quanto custam os ingressos juntos?");
     }else{
       var startH=9+((phase+i+shift)%6),dur=[20,30,40][(i+shift)%3],
-          folga=[15,25,35][(phase+i+shift)%3];
+          folga=[10,15,20,25,30,35,40][(phase+i+shift)%7];
       var endMin=startH*60+dur+folga,eh=Math.floor(endMin/60),em=endMin%60;
       var fmt=function(h,m){return h+"h"+(m?String(m).padStart(2,"0"):"")};
       q=Q("Recuperação rápida da dupla!",
@@ -6299,6 +6310,58 @@ function newState(charId,age,phase,mode,prog,partnerId,others){
     turns:0,finished:false,reunited:false,visited:[0],
     timerStart:0,timerWarned:false,bonusGiven:false,registered:false,timerPausedAt:0,timerPausedTotal:0};
 }
+/* QA 30/12 rodada 05h40: nas alternativas numericas a correta era o
+   valor do meio em 50-66% das principais (e o menor em 66% da
+   recuperacao, nunca o maior) — "escolhe o numero do meio" virava
+   estrategia decoravel. Espelha um distrator para o outro lado da
+   correta em parte dos itens, sem tocar enunciado, correta nem
+   explicacao. Fase 1 escola aprovada nao entra. */
+function balanceNumericOpts(list){
+  (list||[]).forEach(function(q){
+    if(!q||!Array.isArray(q.opts)||q.opts.length!==3)return;
+    var parts=q.opts.map(function(o){
+      var m=String(o).match(/-?\d+(?:[.,]\d+)?/g);
+      if(!m||m.length!==1)return null;
+      return {tpl:String(o).replace(m[0],"#"),raw:m[0],
+        val:parseFloat(m[0].replace(".","").replace(",","."))};
+    });
+    if(parts.some(function(p){return !p}))return;
+    if(parts[0].tpl!==parts[1].tpl||parts[0].tpl!==parts[2].tpl)return;
+    var vals=parts.map(function(p){return p.val});
+    if(new Set(vals).size!==3)return;
+    var ok=q.ok||0,ans=vals[ok];
+    var rank=vals.filter(function(v){return v<ans}).length;
+    var h=0,str=q.q+"|"+q.opts.join("|");
+    for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;
+    function mirror(idx){
+      var nv=2*ans-vals[idx];
+      if(!(nv>0)||nv===ans)return false;
+      if(vals.some(function(v,j){return j!==idx&&v===nv}))return false;
+      var raw=parts[idx].raw,txt;
+      if(/,/.test(raw))txt=nv.toFixed(2).replace(".",",");
+      else if(/\./.test(raw)&&/\d\.\d{3}$/.test(raw))
+        txt=String(Math.round(nv)).replace(/\B(?=(\d{3})+(?!\d))/g,".");
+      else txt=String(Math.round(nv*100)/100).replace(".",",");
+      q.opts[idx]=parts[idx].tpl.replace("#",txt);
+      vals[idx]=nv;return true;
+    }
+    var dist=[0,1,2].filter(function(i){return i!==ok});
+    if(rank===1&&h%100<55){
+      var hi=dist.filter(function(i){return vals[i]>ans})[0],
+          lo=dist.filter(function(i){return vals[i]<ans})[0];
+      mirror(h%2?hi:lo);
+    }else if(rank===0&&h%100<65){
+      var near=dist.slice().sort(function(a,b){return vals[a]-vals[b]})[0];
+      if(mirror(near)&&h%2===0){
+        var other=dist.filter(function(i){return i!==near})[0];
+        mirror(other);
+      }
+    }else if(rank===2&&h%100<25){
+      var near2=dist.slice().sort(function(a,b){return vals[b]-vals[a]})[0];
+      mirror(near2);
+    }
+  });
+}
 function applyPhaseContext(){
   var ph=PHASES[S.phase],route=routeOf(S.phase);
   /* 2.0: nome da posição segue a matéria real do foco da fase */
@@ -6364,6 +6427,9 @@ function applyPhaseContext(){
       bankFlat.concat(RECOVERY[S.age]));
     RECOVERY[S.age==="79"?"1012":"79"]=RECOVERY[S.age];
     MINI[S.age==="79"?"1012":"79"]=MINI[S.age];
+    BANK[S.age].forEach(balanceNumericOpts);
+    balanceNumericOpts(MINI[S.age]);
+    balanceNumericOpts(RECOVERY[S.age]);
     /* a entrada da fase guarda só as etiquetas realmente vistas
        (markAsked); recarregar preserva o que já foi visto */
     if(!prog.lineage.some(function(e){return e.key===lineageKey})){
@@ -6463,8 +6529,8 @@ function updateTimerUi(){
       if(o.dataset.wasDisabled!=="1")o.disabled=false;});
   }
   if(!timerActive()||S.finished||!document.body.classList.contains("playing")){
-    wrap.className="timerwrap hidden";return}
-  wrap.className="timerwrap";
+    wrap.className="timerwrap hidden";document.body.classList.remove("timer-on");return}
+  wrap.className="timerwrap";document.body.classList.add("timer-on");
   var pauseBtn=$("timerPause");
   if(pauseBtn){pauseBtn.textContent=S.timerPausedAt?"▶ Continuar":"⏸️ Pausar";pauseBtn.setAttribute("aria-label",S.timerPausedAt?"Cronômetro pausado. Continuar o cronômetro":"Cronômetro contando. Pausar o cronômetro")}
   var el=timerElapsed(),target=timerTarget();
@@ -7148,6 +7214,13 @@ function buildTeacherDocs(){
     if(!st){msg.className="msg err";
       msg.textContent="Código não reconhecido — confira os 10 caracteres depois do NA- (o código não usa O, 0, I nem 1; código antigo tem 8). Seu progresso atual não foi apagado.";
       sTry();return}
+    /* QA 30/12: código antigo não apaga jornada maior em silêncio */
+    var cur=ensureProg(),curT=(cur.unlocked||0)+(cur.livre||0),
+        newT=(st.prog.unlocked||0)+(st.prog.livre||0);
+    if(curT>newT||((cur.owned||0)>0&&!(st.prog.owned||0))){
+      if(!window.confirm("Este código volta para uma jornada menor ("+newT+" fases) e substitui o progresso atual ("+curT+" fases) neste aparelho. Continuar?")){
+        msg.className="msg err";msg.textContent="Código não aplicado — seu progresso atual continua guardado.";return}
+    }
     msg.className="msg ok";msg.textContent="Código aceito! Jornada restaurada pelo código curto e único.";
     sGood();
     startGame(st,"Bem-vindos de volta, dupla! Progresso restaurado pelo código curto — Fase "+
