@@ -26,7 +26,7 @@ Dupla livre; Sofia, personagem com DM1, e Caio, personagem autista, como protago
 
 ## Como testar
 
-Abra o `index.html` no celular ou no computador da escola. Escolha a dupla e a trilha, gire a roleta, ande pelo tabuleiro e responda às missões. O progresso continua pelo código curto único no formato `NA-XXXX-XXXX`, para copiar no caderno.
+Abra o `index.html` no celular ou no computador da escola. Escolha a dupla e a trilha, gire a roleta, ande pelo tabuleiro e responda às missões. O progresso continua pelo código curto único no formato `NA-_____-_____` (10 caracteres), para copiar no caderno.
 
 ## Limites honestos
 
