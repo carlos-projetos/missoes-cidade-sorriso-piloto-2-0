@@ -3524,7 +3524,7 @@ function showSeal(){
 }
 
 /* ================= TELAS / INÍCIO ================= */
-var selChar="nina",selPartner="theo",selAge="79",selSlot="you",selOthers=null;
+var selChar="nina",selPartner="theo",selAge="79",selSlot="you",selOthers=null,selTouched=false;
 function remainingIds(){
   return CHARS.map(function(c){return c.id}).filter(function(id){
     return id!==selChar&&id!==selPartner});
@@ -3553,7 +3553,13 @@ function renderChars(){
         if(id===selChar)selChar=selPartner;
         selPartner=id;
       }
-      selOthers=null;sPop();buzz(18);renderChars();
+      selOthers=null;selTouched=true;
+      /* QA 30/12 (bug Carlos/Sofia): a dupla escolhida faz parte da
+         jornada — persiste no progresso para reabrir o jogo e tocar
+         "Continuar" nao trocar Sofia pela dupla padrao Nina+Theo */
+      try{if(typeof ensureProg==="function"){var _p=ensureProg();
+        _p.duo=[selChar,selPartner];_p.age=selAge;_p.others=null;}}catch(e){}
+      sPop();buzz(18);renderChars();
     });
   });
   var o=selOthers.map(charById);
@@ -6058,12 +6064,13 @@ function packCode(){
   var p=(playing&&S.prog)?S.prog:ensureProg();
   var U=Math.max(0,Math.min(36,Math.floor(p.unlocked||0))),
       L=U>=36?Math.max(0,Math.min(36,Math.floor(p.livre||0))):0;
-  var charId=playing?S.char:selChar;
-  var partnerId=playing?(S.partner||PAIRS[S.char]):selPartner;
+  var savedDuo=(!playing&&!selTouched&&p&&Array.isArray(p.duo))?p.duo:null;
+  var charId=playing?S.char:(savedDuo?savedDuo[0]:selChar);
+  var partnerId=playing?(S.partner||PAIRS[S.char]):(savedDuo?savedDuo[1]:selPartner);
   if(!CHARS.some(function(c){return c.id===charId}))charId=selChar;
   if(partnerId===charId||!CHARS.some(function(c){return c.id===partnerId}))
     partnerId=PAIRS[charId];
-  var age=(playing?S.age:selAge)==="1012"?"1012":"79";
+  var age=(playing?S.age:(!selTouched&&p&&p.age?p.age:selAge))==="1012"?"1012":"79";
   var mode,phase,slot,err,finalState;
   if(playing){
     /* estado atual de verdade: modo e fase onde a dupla está —
@@ -6207,6 +6214,7 @@ function stateFromCode(seed,charId,partnerId,age,T,slot,err,finalHit,modeOpt,pha
     owned:0,style:seed%16,goldE:0,silverE:0,goldL:0,silverL:0,
     timer:PREF.timer,extra:PREF.extra};
   prog.coins=coinBalance(prog); /* moedas ganhas voltam inteiras */
+  prog.duo=[charId,partnerId];prog.age=age;prog.others=null;
   var phase=(phaseOpt!==undefined&&phaseOpt!==null)?phaseOpt:
     (slot>=6?(mode==="livre"?Math.min(35,L-1):Math.max(0,U-1))
     :(mode==="livre"?Math.min(35,L):Math.min(35,U)));
@@ -6613,7 +6621,10 @@ function startGame(state,msg){
   walkGen++;spinGen++;document.body.classList.remove("walk-direct");
   S=state;PROG=S.prog;PREF.timer=S.prog.timer;PREF.extra=S.prog.extra;
   if(S.char){selChar=S.char;selPartner=S.partner||PAIRS[S.char];
-    selOthers=S.others||null;selAge=S.age||selAge;renderChars();
+    selOthers=S.others||null;selAge=S.age||selAge;selTouched=false;
+    if(S.prog){S.prog.duo=[S.char,selPartner];S.prog.age=selAge;
+      S.prog.others=selOthers;}
+    renderChars();
     /* trilha restaurada pelo código/retorno também acende o botão
        certo na capa (aria-pressed acompanha a trilha em uso) */
     Array.prototype.forEach.call(document.querySelectorAll(".age"),function(b){
@@ -6718,6 +6729,15 @@ function startPhase(phase,mode){
   }
   closeSheets();sGood();buzz(35);
   var ph=PHASES[phase];
+  /* QA 30/12 (bug Carlos/Sofia): continuar a jornada sem tocar na
+     escolha mantem a dupla guardada, nao volta para Nina+Theo */
+  if(!selTouched){var _pg=ensureProg();
+    if(_pg&&Array.isArray(_pg.duo)&&_pg.duo.length===2&&
+       CHARS.some(function(c){return c.id===_pg.duo[0]})&&
+       CHARS.some(function(c){return c.id===_pg.duo[1]})&&_pg.duo[0]!==_pg.duo[1]){
+      selChar=_pg.duo[0];selPartner=_pg.duo[1];
+      if(_pg.age)selAge=_pg.age;
+      selOthers=Array.isArray(_pg.others)?_pg.others:null;}}
   startGame(newState(selChar,selAge,phase,mode,ensureProg(),selPartner,selOthers),
     phase===0&&mode==="escola"?
     "O sol de 40 graus desbotou a placa! Sua dupla anda junta e as outras investigam os outros lados. São 6 perguntas: 2 de aquecimento, 3 de pensar e 1 desafio final.":
@@ -7256,7 +7276,15 @@ function buildTeacherDocs(){
         t:Date.now(),unlocked:cur.unlocked||0,livre:cur.livre||0,
         owned:cur.owned||0,style:cur.style||0}))}catch(e){}
     }
-    msg.className="msg ok";msg.textContent="Código aceito! Jornada restaurada pelo código curto e único.";
+    var keptDuo=false;
+    if(selTouched&&(selChar!==st.char||selPartner!==st.partner)){
+      st.char=selChar;st.partner=selPartner;st.others=selOthers;
+      if(st.prog){st.prog.duo=[selChar,selPartner];st.prog.age=st.age;
+        st.prog.others=selOthers;}
+      keptDuo=true;
+    }
+    msg.className="msg ok";msg.textContent="Código aceito! Jornada restaurada pelo código curto e único."+
+      (keptDuo?" Dupla escolhida na capa mantida: "+charById(st.char).name+" + "+charById(st.partner).name+".":"");
     sGood();
     startGame(st,"Bem-vindos de volta, dupla! Progresso restaurado pelo código curto — Fase "+
       (st.phase+1)+" de 36 ("+PHASES[st.phase].place+"), pergunta "+Math.min(6,st.slot+1)+" de 6.");
@@ -7886,6 +7914,7 @@ document.addEventListener("DOMContentLoaded",function(){
              etiquetas curtas de conceito/material/palavra das
              últimas fases (as longas de texto exato incharia o
              retorno e são a parte suave da trava) */
+          duo:[S.char,S.partner||PAIRS[S.char]],age:S.age,others:S.others||null,
           seenQ:Array.isArray(p.seenQ)?p.seenQ.slice(-400):[],
           lineage:Array.isArray(p.lineage)?p.lineage.slice(-3).map(function(e){
             return{key:String(e.key||"").slice(0,24),
@@ -7957,6 +7986,8 @@ document.addEventListener("DOMContentLoaded",function(){
         style:p.style||0,goldE:p.goldE||0,silverE:p.silverE||0,
         goldL:p.goldL||0,silverL:p.silverL||0,
         timer:p.timer!==false,extra:!!p.extra,
+        duo:Array.isArray(p.duo)?p.duo.slice(0,2):null,
+        age:p.age||null,others:Array.isArray(p.others)?p.others.slice(0,4):null,
         lineage:Array.isArray(p.lineage)?p.lineage.slice(-12):[],seenQ:Array.isArray(p.seenQ)?p.seenQ.slice(-400):[]}));
     }catch(e){}
   }
@@ -7976,6 +8007,20 @@ document.addEventListener("DOMContentLoaded",function(){
       if(Array.isArray(d.lineage))p.lineage=d.lineage.filter(function(e){return e&&typeof e.key==="string"&&Array.isArray(e.tags)}).slice(-12);
       if(Array.isArray(d.seenQ))p.seenQ=d.seenQ.filter(function(x){return typeof x==="string"&&x.length<=8}).slice(-400);
       PREF.timer=p.timer;PREF.extra=p.extra;
+      /* QA 30/12 (bug Carlos/Sofia): reabrir o jogo restaura a dupla
+         guardada na capa — Sofia nao vira Nina+Theo ao continuar */
+      if(Array.isArray(d.duo)&&d.duo.length===2&&d.duo[0]!==d.duo[1]&&
+         CHARS.some(function(c){return c.id===d.duo[0]})&&
+         CHARS.some(function(c){return c.id===d.duo[1]})){
+        p.duo=[d.duo[0],d.duo[1]];
+        if(d.age==="79"||d.age==="1012")p.age=d.age;
+        p.others=(Array.isArray(d.others)&&d.others.length===4)?d.others.slice():null;
+        if(!selTouched){selChar=p.duo[0];selPartner=p.duo[1];
+          if(p.age)selAge=p.age;selOthers=p.others;
+          if(typeof renderChars==="function")renderChars();
+          Array.prototype.forEach.call(document.querySelectorAll(".age"),function(b){
+            b.setAttribute("aria-pressed",b.getAttribute("data-age")===selAge?"true":"false")});}
+      }
       if(typeof updateCover==="function"&&
          !document.body.classList.contains("playing"))updateCover();
     }catch(e){}
@@ -8063,6 +8108,7 @@ document.addEventListener("DOMContentLoaded",function(){
         prog.silverL=Math.max(0,prog.livre-prog.goldL);
         if(prog.goldL>prog.livre)prog.goldL=prog.livre;}
       prog.coins=coinBalance(prog);
+      prog.duo=[d.char,d.partner];prog.age=d.age;
       /* linhagem guardada: só chave no formato fase|modo|trilha e
          etiquetas curtas de texto, sem HTML */
       prog.seenQ=Array.isArray(dp.seenQ)?dp.seenQ.filter(function(x){
