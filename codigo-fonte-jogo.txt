@@ -2475,13 +2475,14 @@ function parseCode(raw){
 }
 
 /* ================= FOLHA INFERIOR / PAINEL ================= */
-function panel(html,mini,extra){try{if(window.speechSynthesis)speechSynthesis.cancel();var cb=document.querySelector(".captionbar");if(cb)cb.classList.remove("show")}catch(e){}
+function panel(html,mini,extra){try{if(window.speechSynthesis)speechSynthesis.cancel();var cb=document.querySelector(".captionbar");if(cb&&Date.now()-(cb._shownAt||0)>600)cb.classList.remove("show")}catch(e){}
   var p=$("panel");
   p.className="panel"+(mini?" mini":"")+(extra?" "+extra:"");
   p.innerHTML=html;p.scrollTop=0;
   void p.offsetWidth;p.classList.add("in");
   window.__panelRenderedAt=performance.now();
-  if(typeof S!=="undefined"&&S&&S.timerPausedAt)
+  if(typeof S!=="undefined"&&S&&S.timerPausedAt&&
+     typeof timerActive==="function"&&timerActive())
     p.querySelectorAll(".opt").forEach(function(o){o.disabled=true});
   /* teclado/leitor de tela: se o elemento focado sumiu com a troca
      do painel, o foco vai para o primeiro botão novo em vez de
@@ -2514,6 +2515,9 @@ document.addEventListener("click",function(e){
   var prev=window.__prevClick;
   var doubleTap=prev&&(e.clientX||e.clientY)&&(now-prev.t<900)&&
     Math.abs((e.clientX||0)-prev.x)<48&&Math.abs((e.clientY||0)-prev.y)<48;
+  if(b.id==="timerPause"&&doubleTap&&now-prev.t<350){
+    e.preventDefault();e.stopPropagation();return;
+  }
   window.__prevClick={t:now,x:e.clientX||0,y:e.clientY||0};
   var btnKey=(b.id||"")+"|"+(b.textContent||"").slice(0,40);
   if(doubleTap&&window.__swallowedBtn!==btnKey&&b.closest&&b.closest("#panel")&&window.__panelRenderedAt&&
@@ -2845,7 +2849,8 @@ function renderMini(){
   }
   if(!m0)return afterMini(); /* sem repetição: segue o caminho */
   markAsked(m0);
-  var order=shuffledIdx(m0.opts.length,"mini|"+((S.prog&&S.prog.uid)||0)+"|"+S.phase+"|"+S.mode+"|"+S.age+"|"+S.miniCurrent+"|"+m0.q);
+  var okSeed="mini|"+((S.prog&&S.prog.uid)||0)+"|"+S.phase+"|"+S.mode+"|"+S.age+"|"+S.miniCurrent+"|"+m0.q;
+  var order=adjustOkOrder(shuffledIdx(m0.opts.length,okSeed),m0.ok,okSeed);
   var opts=order.map(function(i){return m0.opts[i]}),ok=order.indexOf(m0.ok);
   var c=charOf(),partner=partnerOf(),voice=VOICES[c.id];
   var tile=TILES[S.pos];
@@ -3122,7 +3127,7 @@ function pickQueued(queue,bank){
          dura, nem na segunda passada — se todas as variantes da
          posição repetem a resposta, devolve null e a Professora
          Aurora ensina o caminho, sem entregar a resposta de novo */
-      if(pass<2&&(S.askedList||[]).some(function(o){return o!==cand&&qSameAnswer(o,cand)}))continue;
+      if((S.askedList||[]).some(function(o){return o!==cand&&qSameAnswer(o,cand)}))continue;
       if(pass===0&&wasAsked(cand))continue;
       var idx=queue[i];queue.splice(i,1);return idx;
     }
@@ -3142,6 +3147,26 @@ function shuffledIdx(n,seed){var idx=[];for(var i=0;i<n;i++)idx.push(i);
   }
   for(var i=idx.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var t=idx[i];idx[i]=idx[j];idx[j]=t}
   return idx}
+/* QA 30/12 01h45: trava anti-3-certas-seguidas na mesma letra.
+   O embaralhamento por pergunta nao tinha memoria: 32,6% das fases
+   tinham 3+ corretas seguidas na mesma letra (49,3% com as
+   perguntinhas). Guarda as ultimas letras apresentadas (com a chave
+   da pergunta, para fechar/reabrir nao duplicar nem mudar a ordem)
+   e, se a terceira cairia na mesma letra, troca a correta de lugar. */
+function adjustOkOrder(order,okIdx,key){
+  try{
+    if(typeof S==="undefined"||!S)return order;
+    if(!Array.isArray(S.okHist))S.okHist=[];
+    var hist=S.okHist.filter(function(e){return e&&e.k!==key});
+    var pos=order.indexOf(okIdx),n=hist.length;
+    if(n>=2&&hist[n-1].p===pos&&hist[n-2].p===pos&&order.length>1){
+      var swap=(pos+1)%order.length,t=order[pos];
+      order[pos]=order[swap];order[swap]=t;pos=swap;
+    }
+    S.okHist=hist.concat([{k:String(key).slice(0,120),p:pos}]).slice(-4);
+  }catch(e){}
+  return order;
+}
 function colorChart(){
   return '<div class="colorchart" aria-label="Quadro das lixeiras coloridas">'+
    '<span style="background:#e94f4a">🔴 plástico</span><span style="background:#2e7fd6">🔵 papel</span>'+
@@ -3159,7 +3184,8 @@ function renderQuestion(swapped){
   }
   var m0=bank[S.current];
   markAsked(m0);
-  var order=shuffledIdx(m0.opts.length,"main|"+((S.prog&&S.prog.uid)||0)+"|"+S.phase+"|"+S.mode+"|"+S.age+"|"+S.slot+"|"+S.current+"|"+m0.q);
+  var okSeed="main|"+((S.prog&&S.prog.uid)||0)+"|"+S.phase+"|"+S.mode+"|"+S.age+"|"+S.slot+"|"+S.current+"|"+m0.q;
+  var order=adjustOkOrder(shuffledIdx(m0.opts.length,okSeed),m0.ok,okSeed);
   var opts=order.map(function(i){return m0.opts[i]}),ok=order.indexOf(m0.ok);
   var c=charOf(),partner=partnerOf(),voice=VOICES[c.id];
   var speakText=voice.call+" "+m0.s+" "+m0.q+" Bora pras opções! "+
@@ -3292,7 +3318,8 @@ function renderRecovery(){
   }
   S.recoveryCurrent=m0;
   markAsked(m0);
-  var order=shuffledIdx(m0.opts.length,"rec|"+((S.prog&&S.prog.uid)||0)+"|"+S.phase+"|"+S.mode+"|"+S.age+"|"+m0.q);
+  var okSeed="rec|"+((S.prog&&S.prog.uid)||0)+"|"+S.phase+"|"+S.mode+"|"+S.age+"|"+m0.q;
+  var order=adjustOkOrder(shuffledIdx(m0.opts.length,okSeed),m0.ok,okSeed);
   var opts=order.map(function(i){return m0.opts[i]}),ok=order.indexOf(m0.ok);
   var c=charOf(),partner=partnerOf(),voice=VOICES[c.id];
   var speakText="Recuperação do desafio! Rapidinho, dupla. "+(m0.s?m0.s+" ":"")+m0.q+" Bora pras opções! "+
@@ -4743,11 +4770,11 @@ function genGEO(phase,age,mode,v,tier,place){
     "Conta de caminho: 5 × 100 = 500 metros de caminhada.",
     "Multiplique a quantidade de quarteirões pelo tamanho de cada um.",
     "Cinco vezes cem metros.");
-  if(pick===18)return Q("Nova Andradina fica no leste de Mato Grosso do Sul, perto da divisa com o estado do Paraná, separada pelo rio Paraná.",
-    "Qual estado fica do outro lado do rio Paraná, a leste da nossa região?",
+  if(pick===18)return Q("Nova Andradina fica no leste de Mato Grosso do Sul. Seguindo para o leste, a gente chega a um rio grande que marca a divisa com outro estado.",
+    "Qual estado fica do outro lado desse rio, a leste da nossa região?",
     ["Paraná","Goiás","São Paulo"],0,
     "Isso! Do outro lado do rio Paraná fica o estado do Paraná.",
-    "O rio e o estado vizinho têm o mesmo nome.",
+    "Pense no mapa: é o estado vizinho logo a leste de Mato Grosso do Sul.",
     "É o estado de Curitiba, do outro lado do rio.");
   if(pick===19)return Q("Em "+place+", a sombra das árvores muda de lugar ao longo do dia: de manhã aponta para um lado e, à tarde, para o outro.",
     "Por que a sombra muda de posição durante o dia?",
@@ -5710,7 +5737,12 @@ var MINI_THEMES=[
   ["Depois do lanche no parque, a embalagem vazia vai para onde?",["Para a lixeira, separando o material","Para debaixo do banco da praça","Para o canteiro, junto das flores"],"Embalagem vazia vai para a lixeira certa, nunca para o chão."],
   ["Por que não devemos alimentar os pássaros da praça com salgadinho?",["Porque esse alimento faz mal para eles","Porque eles preferem comer escondidos","Porque a praça fica cheia de pássaros"],"Comida de gente faz mal para os animais da praça."],
   ["A torneira do bebedouro ficou pingando. O que a dupla faz?",["Fecha bem e avisa um adulto da escola","Deixa pingando para encher a garrafa","Coloca um balde e esquece o assunto"],"Avisar o vazamento economiza água de verdade."],
-  ["Qual cuidado protege o rio e os peixes da nossa região?",["Não jogar lixo nem óleo na água do rio","Jogar restos de comida para os peixes","Lavar o carro dentro da água do rio"],"Rio limpo protege peixes, plantas e quem usa a água."]] },
+  ["Qual cuidado protege o rio e os peixes da nossa região?",["Não jogar lixo nem óleo na água do rio","Jogar restos de comida para os peixes","Lavar o carro dentro da água do rio"],"Rio limpo protege peixes, plantas e quem usa a água."],
+  ["Pilha usada vai para onde?",["Entrega num ponto de coleta","Joga junto do lixo da cozinha","Enterra no canteiro da praça"],"Pilha tem material que contamina: ponto de coleta especial."],
+  ["O que ajuda a praça a ficar fresca no calor?",["Árvores com sombra e grama cuidada","Piso escuro em tudo quanto é canto","Cortar as árvores mais altas"],"Sombra e verde seguram o calor do sol forte."],
+  ["A dupla separou papel, plástico e vidro. Isso ajuda porque…",["cada material pode ser reaproveitado","o lixo fica mais pesado para carregar","a lixeira fica mais colorida e bonita"],"Separar permite reciclar cada material do seu jeito."],
+  ["Água da chuva guardada em balde aberto pode virar…",["criadouro de mosquito da dengue","bebida boa para os passarinhos","remédio para as plantas do quintal"],"Água parada e aberta cria mosquito: tampe ou esvazie."],
+  ["Quem passeia com cachorro na praça deve…",["recolher a sujeira com saquinho","deixar a sujeira no caminho dos outros","soltar o cachorro sem guia no meio"],"Recolher mantém a praça limpa para todo mundo."]] },
  {label:"🏛️ Cidadania",items:[
   ["Quem faz as leis do município e fiscaliza a Prefeitura?",["Os vereadores, na Câmara","O goleiro do time","A bibliotecária"],"Na Câmara, os vereadores fazem as leis municipais e fiscalizam a Prefeitura."],
   ["Uma criança nova chegou na turma e não conhece a escola. O que a dupla faz?",["Acolhe, mostra os lugares e convida para brincar","Ignora até ela aprender sozinha","Esconde a mochila dela"],"Acolher quem chega é cidadania no dia a dia."],
@@ -5721,7 +5753,12 @@ var MINI_THEMES=[
   ["A dupla viu uma placa da rua caída no chão. Qual atitude ajuda?",["Avisar um adulto para comunicar a Prefeitura","Esconder a placa atrás de uma árvore","Levar a placa para brincar em casa"],"Placa no lugar orienta todo mundo; avisar ajuda a cidade."],
   ["Na sala, um colega ainda não terminou de falar. O que fazer?",["Esperar a vez dele e ouvir até o fim","Falar mais alto para ser ouvido antes","Sair da conversa sem avisar ninguém"],"Ouvir e esperar a vez é respeito na prática."],
   ["Quem cuida das ruas, praças e iluminação do bairro?",["A Prefeitura, com as equipes da cidade","Cada morador, só na frente de casa","Ninguém, a praça se cuida sozinha"],"A Prefeitura cuida dos espaços públicos da cidade."],
-  ["Um brinquedo da praça quebrou e tem ponta afiada. E agora?",["Não usar e avisar um adulto responsável","Continuar brincando tomando cuidado","Empurrar o brinquedo para o canto"],"Brinquedo quebrado pode machucar: avisar é cuidar."]] },
+  ["Um brinquedo da praça quebrou e tem ponta afiada. E agora?",["Não usar e avisar um adulto responsável","Continuar brincando tomando cuidado","Empurrar o brinquedo para o canto"],"Brinquedo quebrado pode machucar: avisar é cuidar."],
+  ["Na escola, quem ajuda a turma a resolver um conflito?",["A professora, ouvindo os dois lados","Quem gritar mais alto na sala de aula","Ninguém, cada um que se vire sozinho"],"Ouvir os dois lados ajuda a resolver sem briga."],
+  ["Um documento importante da família deve ficar…",["guardado em lugar seguro e seco","solto na mochila da escola todo dia","debaixo do tapete da sala de estar"],"Documento guardado não se perde nem estraga."],
+  ["Para pedir a palavra numa reunião da turma, a dupla…",["levanta a mão e espera a sua vez","fala por cima de quem está falando","sai da sala sem avisar a professora"],"Esperar a vez faz todo mundo ser ouvido."],
+  ["O ônibus escolar atrasou um pouco. O certo é…",["esperar no ponto com um adulto por perto","correr atrás do ônibus pela rua","atravessar a avenida sozinho depressa"],"Esperar no ponto, com adulto, é o seguro."],
+  ["Quem usa o posto de saúde do bairro deve…",["chegar no horário e levar o cartão","furar a fila de quem chegou antes","gritar com quem está atendendo ali"],"Horário e cartão ajudam o atendimento de todos."]] },
  {label:"🎭 Cultura",items:[
   ["No teatro, quem assiste à peça fica…",["na plateia","no palco, no lugar dos atores","atrás da cortina, escondido"],"A plateia assiste; os atores apresentam no palco."],
   ["A capoeira mistura quais linguagens?",["Luta, dança, música e história afro-brasileira","Só corrida e natação","Só desenho e pintura"],"A capoeira mistura luta, dança, música e história afro-brasileira."],
@@ -5732,7 +5769,12 @@ var MINI_THEMES=[
   ["Na festa da cidade, a dança tradicional que a turma apresenta faz parte de quê?",["Da cultura e da memória do nosso povo","De um dever de matemática da escola","De uma regra do trânsito da avenida"],"Danças e festas guardam a memória e a cultura da cidade."],
   ["O que o artista faz antes de pintar um mural na parede da escola?",["Planeja o desenho e pede autorização","Pinta qualquer parede sem avisar","Copia o desenho do colega ao lado"],"Arte em espaço comum pede plano e autorização."],
   ["Na contação de histórias, quem ouve com atenção consegue…",["imaginar as cenas e entender a história","dormir antes de a história terminar","atrapalhar quem está contando a história"],"Ouvir com atenção faz a história viver na imaginação."],
-  ["A música que os avós cantavam quando eram crianças é…",["uma lembrança que passa de geração em geração","um barulho que deve ser esquecido logo","uma regra escrita no livro da biblioteca"],"Canções antigas guardam a história das famílias."]] },
+  ["A música que os avós cantavam quando eram crianças é…",["uma lembrança que passa de geração em geração","um barulho que deve ser esquecido logo","uma regra escrita no livro da biblioteca"],"Canções antigas guardam a história das famílias."],
+  ["No museu, tocar nos objetos antigos sem permissão…",["pode estragar peças da história da cidade","é o jeito certo de conhecer cada peça","ajuda a limpar a poeira dos objetos"],"Objeto antigo é frágil: olhar sem tocar protege."],
+  ["A quadrilha da festa junina é uma dança…",["tradicional, dançada em pares e em roda","que só uma pessoa dança sozinha no palco","inventada para competição de corrida"],"Quadrilha é tradição junina em pares e roda."],
+  ["Quem escreve a história de um livro é chamado de…",["autor ou autora da obra","ilustrador da capa do livro","vendedor da livraria da esquina"],"Autor é quem cria e escreve a história."],
+  ["Na biblioteca, falar baixinho ajuda porque…",["outras pessoas estão lendo e estudando","o bibliotecário gosta de silêncio absoluto","os livros dormem durante o dia inteiro"],"Silêncio respeita quem lê e estuda."],
+  ["Um mural pintado pela turma na escola é…",["arte que conta a história da comunidade","rabisco que deve ser apagado depressa","propaganda de produto para vender"],"Mural da turma guarda a memória da comunidade."]] },
  {label:"⚽ Esporte",items:[
   ["Antes de andar de bicicleta ou patinete, o que não pode faltar?",["Capacete","Boné virado","Óculos de festa"],"Capacete sempre, com adulto por perto e nas regras da rua."],
   ["No jogo em dupla, um colega errou o passe. Qual atitude ajuda o time?",["Incentivar e seguir jogando juntos","Brigar e sair do jogo","Esconder a bola dele"],"Incentivar mantém o time junto e o jogo andando."],
@@ -5743,7 +5785,12 @@ var MINI_THEMES=[
   ["Antes do treino no sol, o que a dupla confere primeiro?",["Água na garrafa e protetor passado","O placar do jogo da semana passada","A cor da camisa do time adversário"],"Água e proteção vêm antes do esforço no sol."],
   ["No futsal, quantos jogadores de cada time ficam em quadra?",["5 jogadores de cada time em quadra","7 jogadores de cada time em quadra","3 jogadores de cada time em quadra"],"No futsal são 5 de cada lado, contando o goleiro."],
   ["A dupla perdeu o jogo por um ponto. Qual atitude é esportiva?",["Cumprimentar o outro time e treinar mais","Culpar o colega pelo ponto perdido","Não jogar nunca mais com esse time"],"Respeitar quem venceu também faz parte do esporte."],
-  ["Depois da aula de educação física, o corpo precisa de…",["água, descanso e uma fruta ou lanche","outra corrida forte sem pausa nenhuma","ficar sem beber água até chegar em casa"],"Água e descanso ajudam o corpo a se recuperar."]]}];
+  ["Depois da aula de educação física, o corpo precisa de…",["água, descanso e uma fruta ou lanche","outra corrida forte sem pausa nenhuma","ficar sem beber água até chegar em casa"],"Água e descanso ajudam o corpo a se recuperar."],
+  ["Antes de nadar, a dupla só entra na água…",["com um adulto olhando e no lugar permitido","correndo e mergulhando de cabeça primeiro","sozinha, se a piscina estiver vazia"],"Água só com adulto olhando e lugar permitido."],
+  ["No aquecimento antes do jogo, a turma faz…",["movimentos leves para preparar o corpo","corrida forte até cansar de uma vez","nada, entra direto no jogo valendo"],"Aquecer prepara o corpo e evita machucado."],
+  ["Quem apita e cuida das regras do jogo é…",["o árbitro ou a árbitra da partida","o torcedor mais animado da arquibancada","o jogador que fez o último gol"],"Árbitro cuida das regras para o jogo ser justo."],
+  ["Depois do treino no sol, a pele pede…",["sombra, água e descanso para o corpo","mais sol para ficar bem bronzeado","ficar sem beber água até a noite"],"Sombra e água recuperam o corpo do calor."],
+  ["Na corrida de revezamento, o bastão passa…",["de mão em mão, dentro da zona certa","jogado para o colega do outro lado","escondido no bolso de quem corre"],"Bastão passa de mão em mão na zona certa."]]}];
 function genMiniThemed(phase,age,mode,avoidTags,avoidQs){
   /* Pool de 8 (3 caem por fase), mirando 2 por tema, mas nenhuma
      que a dupla já viu nas fases anteriores da sessão, nenhuma
@@ -6129,7 +6176,7 @@ function stateFromCode(seed,charId,partnerId,age,T,slot,err,finalHit,modeOpt,pha
   st.doneSlots=[0,1,2,3,4,5].map(function(x){return x<slot});
   st.finished=slot>=6;st.reunited=slot>=5;
   st.totalErrors=err;
-  st.errorsInSlot=err;st.codeRestoredErrors=err;
+  st.errorsInSlot=0;st.codeRestoredErrors=err; /* QA 30/12: erro antigo nao desconta a pergunta nova */
   st.finalHit=finalHit;
   st.forkDone=slot>=5;if(slot===5&&err>0&&finalHit===null)st.finalErrorPending=true;
   st.codeRestoredSlot=slot;
@@ -6301,7 +6348,7 @@ function applyPhaseContext(){
     var lineageKey=S.phase+"|"+S.mode+"|"+S.age;
     var avoidTags=[];
     prog.lineage.filter(function(e){return e.key!==lineageKey})
-      .slice(-4).forEach(function(e){avoidTags=avoidTags.concat(e.tags||[])}); /* QA 23h30: repeticao de perguntinha voltava apos 2 fases */
+      .slice(-6).forEach(function(e){avoidTags=avoidTags.concat(e.tags||[])}); /* QA 23h30/30-12: repeticao de perguntinha voltava no ciclo curto */
     BANK={};BANK[S.age]=S.mode==="livre"
       ?genBank(S.phase,S.age,S.mode,
           S.phase===0?ORIG_BANK[S.age]:genBank(S.phase,S.age,"escola",null,avoidTags),
@@ -6321,7 +6368,7 @@ function applyPhaseContext(){
        (markAsked); recarregar preserva o que já foi visto */
     if(!prog.lineage.some(function(e){return e.key===lineageKey})){
       prog.lineage.push({key:lineageKey,tags:[]});
-      if(prog.lineage.length>8)prog.lineage=prog.lineage.slice(-8);
+      if(prog.lineage.length>12)prog.lineage=prog.lineage.slice(-12);
     }
   }
   /* trava final da perguntinha: nenhuma cujo conceito/material já
@@ -6378,7 +6425,7 @@ function timerActive(){
 function timerTarget(){return 360+(S.prog.extra?120:0)}
 function timerElapsed(){
   if(!S||!S.timerStart)return 0;
-  var end=S.timerPausedAt||S.timerSheetPausedAt||Date.now();
+  var end=S.timerPausedAt||S.timerSheetPausedAt||S.timerAwayPausedAt||Date.now();
   return Math.max(0,Math.floor((end-S.timerStart-(S.timerPausedTotal||0))/1000));
 }
 function fmtTime(sec){var m=Math.floor(sec/60),s=sec%60;
@@ -6406,6 +6453,14 @@ function updateTimerUi(){
       S.timerPausedTotal=(S.timerPausedTotal||0)+(Date.now()-S.timerSheetPausedAt);
       S.timerSheetPausedAt=0;
     }
+  }
+  /* QA 30/12 01h45: desligar o cronometro com ele pausado escondia
+     o Continuar e deixava A/B/C mortos; solta a pausa e as opcoes */
+  if(S&&S.timerPausedAt&&!timerActive()){
+    S.timerPausedTotal=(S.timerPausedTotal||0)+(Date.now()-S.timerPausedAt);
+    S.timerPausedAt=0;
+    document.querySelectorAll("#panel .opt").forEach(function(o){
+      if(o.dataset.wasDisabled!=="1")o.disabled=false;});
   }
   if(!timerActive()||S.finished||!document.body.classList.contains("playing")){
     wrap.className="timerwrap hidden";return}
@@ -6499,6 +6554,7 @@ function showCover(){
   walkGen++;spinGen++;document.body.classList.remove("walk-direct");
   busy=false;stopTimer();
   try{speechSynthesis.cancel()}catch(e){}
+  var _cb=document.querySelector(".captionbar");if(_cb)_cb.classList.remove("show");
   document.body.classList.remove("playing");
   $("gameScreen").className="game";
   closeSheets();updateTimerUi();
@@ -7197,7 +7253,7 @@ function showCaption(text,force){
     bar.className="captionbar";bar.setAttribute("role","status");
     document.body.appendChild(bar);}
   bar.textContent="💬 "+text;
-  bar.classList.add("show");
+  bar.classList.add("show");bar._shownAt=Date.now();
   clearTimeout(bar._t);
   /* legenda acompanha a fala inteira: sem teto de 12s cortando a
      leitura da pergunta principal no meio */
@@ -7363,6 +7419,7 @@ function buildObjectiveSheet(){
         el.setAttribute("aria-modal","true");
         if(isOpen&&!wasOpen){
           try{if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}catch(e){}
+          var _cb=document.querySelector(".captionbar");if(_cb)_cb.classList.remove("show");
           window.__sheetOpenedAt=performance.now();
           el._returnFocus=document.activeElement;
           if(typeof updateTimerUi==="function")updateTimerUi();
@@ -7380,6 +7437,24 @@ function buildObjectiveSheet(){
     });
     sheetObserver.observe(document.body,{subtree:true,attributes:true,
       attributeFilter:["class"],attributeOldValue:true});
+    /* QA 30/12 01h45: aria-modal sem trava deixava tabular para o
+       fundo; Tab circula dentro da folha aberta */
+    document.addEventListener("keydown",function(e){
+      if(e.key!=="Tab")return;
+      var sheet=document.querySelector(".sheet.open");
+      if(!sheet)return;
+      var f=Array.prototype.filter.call(
+        sheet.querySelectorAll("button:not(:disabled),a[href],input,select,textarea"),
+        function(el){return el.offsetParent!==null});
+      if(!f.length)return;
+      var first=f[0],last=f[f.length-1],ae=document.activeElement;
+      if(e.shiftKey&&(ae===first||!sheet.contains(ae)||
+         (ae&&/^H2$/.test(ae.tagName)))){
+        e.preventDefault();last.focus();
+      }else if(!e.shiftKey&&(ae===last||!sheet.contains(ae))){
+        e.preventDefault();first.focus();
+      }
+    });
   }
   applyA11y();
   var teacher=$("teacherBtn");
@@ -7672,7 +7747,7 @@ document.addEventListener("DOMContentLoaded",function(){
         evalAnswers:S.evalAnswers||{},
         turns:S.turns,finished:S.finished,reunited:S.reunited,
         visited:S.visited,registered:!!S.registered,wasFrontier:!!S.wasFrontier,speedBonus:!!S.speedBonus,bonusGiven:!!S.bonusGiven,
-        codeRestoredSlot:S.codeRestoredSlot||0,
+        codeRestoredSlot:S.codeRestoredSlot||0,okHist:Array.isArray(S.okHist)?S.okHist.slice(-4):[],
         /* cronômetro suave não zera ao recarregar: o tempo já
            corrido volta junto (recarregar não renova o bônus) */
         timerElapsed:(typeof timerElapsed==="function")?timerElapsed():0,
@@ -7727,11 +7802,20 @@ document.addEventListener("DOMContentLoaded",function(){
     if(document.hidden){
       try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
       /* sair do app nao come a meta: pausa de cuidado automatica */
+      /* QA 30/12 01h45: pausa de sair do app e propria; usar a de
+         folha fazia updateTimerUi desfazer na hora e o tempo fora
+         comia a meta/bonus */
       try{if(typeof S!=="undefined"&&S&&S.timerStart&&!S.finished&&
-        !S.timerPausedAt&&!S.timerSheetPausedAt){
-        S.timerSheetPausedAt=Date.now();
+        !S.timerPausedAt&&!S.timerSheetPausedAt&&!S.timerAwayPausedAt){
+        S.timerAwayPausedAt=Date.now();}}catch(e){}
+      saveState();
+    }else{
+      try{if(typeof S!=="undefined"&&S&&S.timerAwayPausedAt){
+        S.timerPausedTotal=(S.timerPausedTotal||0)+
+          (Date.now()-S.timerAwayPausedAt);
+        S.timerAwayPausedAt=0;
         if(typeof updateTimerUi==="function")updateTimerUi();}}catch(e){}
-      saveState();}
+    }
   });
   /* Jornada/moedas/itens/avatar persistem também FORA da partida:
      comprar na recompensa pela capa e fechar o jogo não pode zerar
@@ -7932,6 +8016,9 @@ document.addEventListener("DOMContentLoaded",function(){
       if(!st.visited.length)st.visited=[st.pos];
       st.registered=d.registered===true;st.wasFrontier=d.wasFrontier===true;st.speedBonus=d.speedBonus===true;st.bonusGiven=d.bonusGiven===true;
       st.codeRestoredSlot=num(d.codeRestoredSlot,0,6,0);
+      st.okHist=Array.isArray(d.okHist)?d.okHist.filter(function(e){
+        return e&&typeof e.k==="string"&&e.k.length<=120&&
+          Number.isInteger(e.p)&&e.p>=0&&e.p<=2}).slice(-4):[];
       /* tempo já corrido do cronômetro suave volta junto */
       var elapsedSaved=num(d.timerElapsed,0,3600,0);
       st.timerStart=elapsedSaved?Date.now()-elapsedSaved*1000:0;
