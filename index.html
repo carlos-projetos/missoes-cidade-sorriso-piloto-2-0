@@ -654,7 +654,8 @@ body.walk-direct .compBob,body.walk-direct .eye,body.walk-direct .wheelSpin{
   font-weight:800;font-size:17px;line-height:1.45;border-radius:18px;
   padding:13px 17px;box-shadow:0 12px 30px rgba(0,0,0,.4);
   opacity:0;pointer-events:none;transition:opacity .25s}
-.captionbar{max-height:38dvh;overflow:auto;visibility:hidden}
+.captionbar{max-height:52dvh;overflow:auto;visibility:hidden;pointer-events:auto;touch-action:pan-y}
+@media(max-width:360px){.hud{gap:3px}.hud .brand{max-width:34px;overflow:hidden}.hud .iconbtn{width:44px;height:44px}}
 .captionbar.show{opacity:1;visibility:visible}
 @media(min-width:760px){.captionbar{left:50%;right:auto;transform:translateX(-50%);width:min(640px,94vw)}}
 body.playing .captionbar{top:calc(158px + env(safe-area-inset-top,0px))}
@@ -2474,7 +2475,7 @@ function parseCode(raw){
 }
 
 /* ================= FOLHA INFERIOR / PAINEL ================= */
-function panel(html,mini,extra){
+function panel(html,mini,extra){try{if(window.speechSynthesis)speechSynthesis.cancel();var cb=document.querySelector(".captionbar");if(cb)cb.classList.remove("show")}catch(e){}
   var p=$("panel");
   p.className="panel"+(mini?" mini":"")+(extra?" "+extra:"");
   p.innerHTML=html;p.scrollTop=0;
@@ -3112,7 +3113,7 @@ function wasAsked(q){
    Agora esgotou de verdade, devolve null e a Professora Aurora
    ensina o caminho, como a tela promete. */
 function pickQueued(queue,bank){
-  for(var pass=0;pass<2;pass++){
+  for(var pass=0;pass<3;pass++){
     for(var i=0;i<queue.length;i++){
       var cand=bank[queue[i]];
       if(!cand)continue;
@@ -3121,7 +3122,7 @@ function pickQueued(queue,bank){
          dura, nem na segunda passada — se todas as variantes da
          posição repetem a resposta, devolve null e a Professora
          Aurora ensina o caminho, sem entregar a resposta de novo */
-      if((S.askedList||[]).some(function(o){return o!==cand&&qSameAnswer(o,cand)}))continue;
+      if(pass<2&&(S.askedList||[]).some(function(o){return o!==cand&&qSameAnswer(o,cand)}))continue;
       if(pass===0&&wasAsked(cand))continue;
       var idx=queue[i];queue.splice(i,1);return idx;
     }
@@ -6055,6 +6056,11 @@ function unpackCode(rawInput){
     var nU=Math.min(36,nT),nL=Math.max(0,nT-36);
     if(nMode==="escola"&&nPhase>Math.min(35,nU))return null;
     if(nMode==="livre"&&(nU<36||nPhase>Math.min(35,nL)))return null;
+    if(nErr>22)return null;
+    if(nSlot<5&&nFinal!==0)return null;
+    if(nSlot===6&&nFinal===0)return null;
+    if(nSlot===6&&nFinal===2&&nErr<2)return null;
+    if(nSlot===6&&((nMode==="escola"&&nPhase>=nU&&nT<36)||(nMode==="livre"&&nPhase>=nL&&nT<72)))return null;
     return stateFromCode(nSeed,nPair[0],nPair[1],nAge,nT,nSlot,nErr,
       nFinal===1?true:(nFinal===2?false:null),nMode,nPhase);
   }
@@ -6123,9 +6129,9 @@ function stateFromCode(seed,charId,partnerId,age,T,slot,err,finalHit,modeOpt,pha
   st.doneSlots=[0,1,2,3,4,5].map(function(x){return x<slot});
   st.finished=slot>=6;st.reunited=slot>=5;
   st.totalErrors=err;
-  st.errorsInSlot=slot===0?err:0;
+  st.errorsInSlot=err;st.codeRestoredErrors=err;
   st.finalHit=finalHit;
-  st.forkDone=slot>=5;
+  st.forkDone=slot>=5;if(slot===5&&err>0&&finalHit===null)st.finalErrorPending=true;
   st.codeRestoredSlot=slot;
   if(slot>=6){st.registered=true;
     /* selo de fronteira só quando a fase concluída é a que fechou
@@ -6554,6 +6560,9 @@ function startPhase(phase,mode){
     }
     sTry();buzz([30,40,30]);return;
   }
+  if(typeof S!=="undefined"&&S&&document.body.classList.contains("playing")&&S.phase===phase&&S.mode===mode&&!S.finished&&(S.slot>0||S.totalErrors>0)){
+    if(!window.confirm("Reiniciar esta fase apaga os erros e pontos desta tentativa. Continuar?"))return;
+  }
   closeSheets();sGood();buzz(35);
   var ph=PHASES[phase];
   startGame(newState(selChar,selAge,phase,mode,ensureProg(),selPartner,selOthers),
@@ -6758,7 +6767,7 @@ function registerCompletion(){
   var frontier=(S.mode==="escola"&&S.phase===p.unlocked)||
                (S.mode==="livre"&&S.phase===p.livre);
   S.wasFrontier=frontier;
-  if(timerActive()&&S.timerStart&&!S.timerPausedAt&&timerElapsed()<=timerTarget()&&!S.bonusGiven){
+  if(timerActive()&&S.timerStart&&timerElapsed()<=timerTarget()&&!S.bonusGiven){
     S.bonusGiven=true;S.points+=30;S.speedBonus=true;
   }
   if(frontier){
@@ -7220,7 +7229,7 @@ say=function(text,ms){showCaption(String(text).replace(/<[^>]+>/g,""));_say(text
     var txt=(fb.textContent||"").replace(/\s+/g," ").trim();
     if(!txt||txt===lastFb)return;
     lastFb=txt;
-    speak(txt,true);
+    if(A11Y.lowStim)showCaption(txt);else speak(txt,true);
     /* foco segue para o botão que continua o jogo, sem voltar ao topo */
     var nb=$("contBtn")||$("swapBtn")||$("miniCont");
     if(nb)try{nb.focus({preventScroll:true})}catch(e){}
@@ -7662,7 +7671,7 @@ document.addEventListener("DOMContentLoaded",function(){
         asked:Object.keys(S.asked||{}).slice(0,40),
         evalAnswers:S.evalAnswers||{},
         turns:S.turns,finished:S.finished,reunited:S.reunited,
-        visited:S.visited,registered:!!S.registered,
+        visited:S.visited,registered:!!S.registered,wasFrontier:!!S.wasFrontier,speedBonus:!!S.speedBonus,bonusGiven:!!S.bonusGiven,
         codeRestoredSlot:S.codeRestoredSlot||0,
         /* cronômetro suave não zera ao recarregar: o tempo já
            corrido volta junto (recarregar não renova o bônus) */
@@ -7716,6 +7725,7 @@ document.addEventListener("DOMContentLoaded",function(){
   setInterval(function(){if(!document.hidden)saveState()},5000);
   document.addEventListener("visibilitychange",function(){
     if(document.hidden){
+      try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
       /* sair do app nao come a meta: pausa de cuidado automatica */
       try{if(typeof S!=="undefined"&&S&&S.timerStart&&!S.finished&&
         !S.timerPausedAt&&!S.timerSheetPausedAt){
@@ -7920,7 +7930,7 @@ document.addEventListener("DOMContentLoaded",function(){
         st.visited=d.visited.filter(function(x){
           return Number.isInteger(x)&&x>=0&&x<=15}).slice(0,16);
       if(!st.visited.length)st.visited=[st.pos];
-      st.registered=d.registered===true;
+      st.registered=d.registered===true;st.wasFrontier=d.wasFrontier===true;st.speedBonus=d.speedBonus===true;st.bonusGiven=d.bonusGiven===true;
       st.codeRestoredSlot=num(d.codeRestoredSlot,0,6,0);
       /* tempo já corrido do cronômetro suave volta junto */
       var elapsedSaved=num(d.timerElapsed,0,3600,0);
@@ -7953,7 +7963,7 @@ document.addEventListener("DOMContentLoaded",function(){
       else if(d.screen==="advance")advanceSlot();
       else if(d.screen==="afterMini")afterMini();
       else if(d.screen==="mini"){st.legMiniDone=false;renderMini()}
-      else if(d.screen==="final"||st.finished)renderFinalPanel();
+      else if((d.screen==="final"&&st.slot>=6)||st.finished)renderFinalPanel();
       say("Voltamos de onde parou, dupla! 💙",2400);
       saveState();
     }catch(e){
