@@ -772,6 +772,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{
       <p class="sub" style="margin:8px 0 0">Só <b>10 caracteres</b> depois do NA-, agrupados de 5 em 5 e sem O, 0, I nem 1, para copiar no caderno sem confundir. Cada código é <b>único da sua partida</b> e o último caractere é o verificador: se uma letra sair errada, o jogo avisa em vez de restaurar outra partida. Código antigo de 8 caracteres, já anotado, também abre.</p>
       <div class="msg" id="codeMsg" role="status"></div>
     </div>
+    <div class="row"><button class="ghostbtn" id="backupBtn" style="display:none">↩️ Restaurar progresso guardado como reserva</button></div>
     <button class="teacherLink" id="teacherBtn">👩‍🏫 Área do professor: cronograma da aula</button>
   </section>
 
@@ -2379,16 +2380,21 @@ function footprint(x,y,side){
   setTimeout(function(){e.remove()},2700);
 }
 function updateHud(){
-  var stars=$("stars").children,n=doneCount();
+  /* treino nao registrado nao exibe pontos nem perguntas completas:
+     o retorno chegou direto ao fim da fase, sem jogar aqui */
+  var unreg=!!(S&&S.finalUnregistered);
+  var stars=$("stars").children,n=unreg?0:doneCount();
   for(var i=0;i<6;i++)stars[i].className="star"+(i<n?" on":"");
-  $("points").textContent="⭐ "+(S?S.points:0);
-  $("points").setAttribute("aria-label","Pontos: "+(S?S.points:0));
-  $("stars").setAttribute("aria-label","Perguntas completas: "+n+" de 6");
+  $("points").textContent=unreg?"🧪 0":"⭐ "+(S?S.points:0); /* curto p/ caber no HUD em 320px */
+  $("points").setAttribute("aria-label",unreg?
+    "Treino não registrado: sem pontos somados":"Pontos: "+(S?S.points:0));
+  $("stars").setAttribute("aria-label",unreg?
+    "Treino não registrado":"Perguntas completas: "+n+" de 6");
   var heatEl=$("heat");if(heatEl){heatEl.textContent="🌡️ "+(40-doneCount()*2)+"°";
     heatEl.setAttribute("aria-label","Calor na praça: "+(40-doneCount()*2)+" graus")}
   $("legend").innerHTML=SLOTS.map(function(s,i){
-    return '<span class="'+(S.doneSlots[i]?"done":"")+'" title="'+s.level+' · '+s.name+'">'+s.icon+
-      '<span class="lgName"> '+s.name+'</span>'+(S.doneSlots[i]?" ✅":"")+"</span>"}).join("")+
+    return '<span class="'+(!unreg&&S.doneSlots[i]?"done":"")+'" title="'+s.level+' · '+s.name+'">'+s.icon+
+      '<span class="lgName"> '+s.name+'</span>'+(!unreg&&S.doneSlots[i]?" ✅":"")+"</span>"}).join("")+
     '<span>💡 '+S.hints+'</span>';
 }
 function refreshTileStates(){
@@ -2511,15 +2517,20 @@ document.addEventListener("click",function(e){
   /* Recomeçar só arma a confirmação e "Não, continuar jogando"
      cancela: nenhum dos dois é engolido pela trava, nem no toque
      rápido. Quem espera os 280ms é só o "Sim, voltar ao início". */
+  /* QA 30/12 ultima busca: o relogio do toque duplo e o instante em
+     que o dedo tocou (e.timeStamp), nao o instante em que a pagina
+     processou — em aparelho lento a fila atrasava mais que os 280ms
+     da trava e o segundo toque caia no botao novo (comprar a versao
+     colorida sem querer, recomprar o item devolvido). */
+  var now=(typeof e.timeStamp==="number"&&e.timeStamp>0)?e.timeStamp:performance.now();
   if(b.id==="restartNo"||b.id==="restartBtn"||b.id==="spinBtn"){
-    window.__prevClick={t:performance.now(),x:e.clientX||0,y:e.clientY||0};return;
+    window.__prevClick={t:now,x:e.clientX||0,y:e.clientY||0};return;
   }
-  var now=performance.now();
   /* só é toque duplo se o toque anterior foi no mesmo lugar e há
      pouco tempo; pensar sem pressa e tocar em outro botão nunca
      é engolido, mesmo se o relógio do aparelho estiver estranho */
   var prev=window.__prevClick;
-  var doubleTap=prev&&(e.clientX||e.clientY)&&(now-prev.t<900)&&
+  var doubleTap=prev&&(e.clientX||e.clientY)&&(now-prev.t<1200)&&
     Math.abs((e.clientX||0)-prev.x)<48&&Math.abs((e.clientY||0)-prev.y)<48;
   if(b.id==="timerPause"&&doubleTap&&now-prev.t<350){
     e.preventDefault();e.stopPropagation();return;
@@ -2527,7 +2538,7 @@ document.addEventListener("click",function(e){
   window.__prevClick={t:now,x:e.clientX||0,y:e.clientY||0};
   var btnKey=(b.id||"")+"|"+(b.textContent||"").slice(0,40);
   if(doubleTap&&window.__swallowedBtn!==btnKey&&b.closest&&b.closest("#panel")&&window.__panelRenderedAt&&
-     now-window.__panelRenderedAt<280){
+     now-window.__panelRenderedAt<700){
     window.__swallowedBtn=btnKey;
     e.preventDefault();e.stopPropagation();return;
   }
@@ -2535,12 +2546,18 @@ document.addEventListener("click",function(e){
      do toque duplo não pode cair num botão novo da folha — era um
      caminho para voltar ao início sem querer no fim da fase */
   if(doubleTap&&window.__swallowedBtn!==btnKey&&b.closest&&b.closest(".sheet.open")&&window.__sheetOpenedAt&&
-     now-window.__sheetOpenedAt<280){
+     now-window.__sheetOpenedAt<700){
     window.__swallowedBtn=btnKey;
     e.preventDefault();e.stopPropagation();return;
   }
-  if(doubleTap&&window.__swallowedBtn!==btnKey&&b.closest&&b.closest("#rewardSheet")&&window.__rewardRenderedAt&&
-     now-window.__rewardRenderedAt<280){
+  /* loja: janela maior — o segundo toque enfileirado em aparelho lento
+     chegava segundos depois e comprava o upgrade / recomprava o item
+     devolvido; toque intencional engolido uma vez so, tocar de novo
+     funciona (__swallowedBtn) */
+  var nearPrev=prev&&(e.clientX||e.clientY)&&
+    Math.abs((e.clientX||0)-prev.x)<48&&Math.abs((e.clientY||0)-prev.y)<48;
+  if(nearPrev&&now-prev.t<2500&&window.__swallowedBtn!==btnKey&&b.closest&&b.closest("#rewardSheet")&&window.__rewardRenderedAt&&
+     now-window.__rewardRenderedAt<2500){
     window.__swallowedBtn=btnKey;
     e.preventDefault();e.stopPropagation();return;
   }
@@ -3571,13 +3588,21 @@ function renderChars(){
     var ids=remainingIds();
     for(var i=ids.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));
       var t=ids[i];ids[i]=ids[j];ids[j]=t}
-    selOthers=ids;sClick();buzz(18);renderChars();
+    selOthers=ids;selTouched=true;sClick();buzz(18);
+    try{if(typeof ensureProg==="function"){var _p=ensureProg();
+      _p.duo=[selChar,selPartner];_p.age=selAge;_p.others=ids.slice();}}catch(e){}
+    renderChars();
   });
 }
 $("pickYou").addEventListener("click",function(){selSlot="you";sClick();renderChars()});
 $("pickPartner").addEventListener("click",function(){selSlot="partner";sClick();renderChars()});
 Array.prototype.forEach.call(document.querySelectorAll(".age"),function(b){
-  b.addEventListener("click",function(){selAge=b.getAttribute("data-age");sClick();
+  b.addEventListener("click",function(){selAge=b.getAttribute("data-age");selTouched=true;sClick();
+    /* QA 30/12: trocar so a trilha na capa e escolha da dupla —
+       vale ao continuar e persiste ao reabrir (antes, sem tocar
+       num personagem, a trilha guardada sobrescrevia a nova) */
+    try{if(typeof ensureProg==="function"){var _p=ensureProg();
+      _p.age=selAge;_p.duo=[selChar,selPartner];}}catch(e){}
     Array.prototype.forEach.call(document.querySelectorAll(".age"),function(x){
       x.setAttribute("aria-pressed",x===b?"true":"false")});});
 });
@@ -5711,7 +5736,7 @@ function genMiniBase(phase,age,mode){
       "A rosa dos ventos mostra as direções do mapa."));
     var c2=COLETA[(phase+8)%COLETA.length];
     out.push(MQ("♻️ Coleta seletiva","Vidro quebrado no chão: o que a dupla faz?",
-      ["Chama um adulto para recolher com cuidado","Pega os cacos com a mão","Chuta para o canto"],
+      ["Chama um adulto para recolher com cuidado","Pega os cacos com a mão, sem proteção nenhuma","Chuta os cacos para o canto do caminho"],
       "Vidro quebrado é trabalho de adulto, com cuidado."));
     out.push(MQ("🏛️ História","Quem fundou Nova Andradina?",
       ["Antônio Joaquim de Moura Andrade","Eurico Soares de Andrade","Um rei de Portugal"],
@@ -5751,11 +5776,11 @@ function genMiniBase(phase,age,mode){
 var MINI_THEMES=[
  {label:"🌿 Meio ambiente",items:[
   ["Onde vai a casca de banana na coleta seletiva?",["Lixeira marrom (orgânico)","Lixeira azul (papel)","Lixeira verde (vidro)"],"Casca de fruta é resto de comida: lixeira marrom, vira adubo."],
-  ["Por que a sombra das árvores importa no sol de 40 graus?",["Protege do calor e deixa o lugar gostoso de ficar","Só enfeita a praça","Atrapalha quem quer andar"],"Sombra boa protege a saúde e convida a ficar na praça."],
-  ["A dupla achou uma garrafa plástica no chão da praça. O que faz?",["Coloca na lixeira vermelha (plástico)","Chuta para o canteiro","Deixa lá para outro pegar"],"Plástico vai na lixeira vermelha e pode virar plástico novo."],
+  ["Por que a sombra das árvores importa no sol de 40 graus?",["Protege do calor e deixa o lugar gostoso de ficar","Só enfeita a praça, sem refrescar quem fica nela","Atrapalha quem quer andar e não ajuda no calor"],"Sombra boa protege a saúde e convida a ficar na praça."],
+  ["A dupla achou uma garrafa plástica no chão da praça. O que faz?",["Coloca na lixeira vermelha (plástico)","Chuta a garrafa para o canteiro da praça","Deixa lá no chão para outro pegar depois"],"Plástico vai na lixeira vermelha e pode virar plástico novo."],
   ["Qual atitude economiza água de verdade na escola?",["Fechar a torneira enquanto escova os dentes","Deixar a mangueira aberta no pátio","Lavar a calçada todo dia com água limpa"],"Fechar a torneira durante o uso economiza muita água."],
-  ["Vidro quebrado no chão: o que a dupla faz?",["Chama um adulto para recolher com cuidado","Pega os cacos com a mão","Chuta para o canto"],"Vidro quebrado é trabalho de adulto, com cuidado."],
-  ["Plantar árvore na praça ajuda a cidade porque…",["dá sombra, limpa o ar e abriga pássaros","só serve para foto","impede as pessoas de passar"],"Árvore dá sombra, melhora o ar e abriga a vida da praça."],
+  ["Vidro quebrado no chão: o que a dupla faz?",["Chama um adulto para recolher com cuidado","Pega os cacos com a mão, sem proteção nenhuma","Chuta os cacos para o canto do caminho"],"Vidro quebrado é trabalho de adulto, com cuidado."],
+  ["Plantar árvore na praça ajuda a cidade porque…",["dá sombra, limpa o ar e abriga pássaros","só serve para foto bonita da praça","impede as pessoas de passar pelo caminho"],"Árvore dá sombra, melhora o ar e abriga a vida da praça."],
   ["Depois do lanche no parque, a embalagem vazia vai para onde?",["Para a lixeira, separando o material","Para debaixo do banco da praça","Para o canteiro, junto das flores"],"Embalagem vazia vai para a lixeira certa, nunca para o chão."],
   ["Por que não devemos alimentar os pássaros da praça com salgadinho?",["Porque esse alimento faz mal para eles","Porque eles preferem comer escondidos","Porque a praça fica cheia de pássaros"],"Comida de gente faz mal para os animais da praça."],
   ["A torneira do bebedouro ficou pingando. O que a dupla faz?",["Fecha bem e avisa um adulto da escola","Deixa pingando para encher a garrafa","Coloca um balde e esquece o assunto"],"Avisar o vazamento economiza água de verdade."],
@@ -5767,11 +5792,11 @@ var MINI_THEMES=[
   ["Quem passeia com cachorro na praça deve…",["recolher a sujeira com saquinho","deixar a sujeira no caminho dos outros","soltar o cachorro sem guia no meio"],"Recolher mantém a praça limpa para todo mundo."]] },
  {label:"🏛️ Cidadania",items:[
   ["Quem faz as leis do município e fiscaliza a Prefeitura?",["Os vereadores, na Câmara","O goleiro do time","A bibliotecária"],"Na Câmara, os vereadores fazem as leis municipais e fiscalizam a Prefeitura."],
-  ["Uma criança nova chegou na turma e não conhece a escola. O que a dupla faz?",["Acolhe, mostra os lugares e convida para brincar","Ignora até ela aprender sozinha","Esconde a mochila dela"],"Acolher quem chega é cidadania no dia a dia."],
-  ["Para atravessar a avenida com segurança, a dupla…",["usa a faixa, olha para os dois lados e espera o sinal","corre entre os carros","atravessa olhando o celular"],"Faixa, olhar os dois lados e esperar o sinal cuidam da dupla."],
+  ["Uma criança nova chegou na turma e não conhece a escola. O que a dupla faz?",["Acolhe, mostra os lugares e convida para brincar","Ignora até ela aprender sozinha onde fica tudo","Esconde a mochila dela para fazer brincadeira"],"Acolher quem chega é cidadania no dia a dia."],
+  ["Para atravessar a avenida com segurança, a dupla…",["usa a faixa, olha para os dois lados e espera o sinal","corre entre os carros, sem olhar para os lados","atravessa olhando o celular, sem prestar atenção"],"Faixa, olhar os dois lados e esperar o sinal cuidam da dupla."],
   ["Quem organiza serviços como saúde, educação e limpeza da cidade?",["A Prefeitura","A torcida do estádio","A feira do bairro"],"A Prefeitura organiza os serviços municipais."],
   ["Um colega usa cadeira de rodas e a rampa está bloqueada por caixas. O que fazer?",["Avisar um adulto e liberar a rampa","Passar por cima das caixas","Dizer para ele dar a volta sozinho"],"Rampa livre é direito de ir e vir de todo mundo."],
-  ["Na fila do atendimento, uma senhora com bengala chegou depois. Qual atitude é cidadã?",["Oferecer o lugar e respeitar a prioridade","Fingir que não viu","Passar na frente dela"],"Respeitar a prioridade de idosos é cuidado e direito."],
+  ["Na fila do atendimento, uma senhora com bengala chegou depois. Qual atitude é cidadã?",["Oferecer o lugar e respeitar a prioridade","Fingir que não viu a senhora esperando na fila","Passar na frente dela para ser atendido antes"],"Respeitar a prioridade de idosos é cuidado e direito."],
   ["A dupla viu uma placa da rua caída no chão. Qual atitude ajuda?",["Avisar um adulto para comunicar a Prefeitura","Esconder a placa atrás de uma árvore","Levar a placa para brincar em casa"],"Placa no lugar orienta todo mundo; avisar ajuda a cidade."],
   ["Na sala, um colega ainda não terminou de falar. O que fazer?",["Esperar a vez dele e ouvir até o fim","Falar mais alto para ser ouvido antes","Sair da conversa sem avisar ninguém"],"Ouvir e esperar a vez é respeito na prática."],
   ["Quem cuida das ruas, praças e iluminação do bairro?",["A Prefeitura, com as equipes da cidade","Cada morador, só na frente de casa","Ninguém, a praça se cuida sozinha"],"A Prefeitura cuida dos espaços públicos da cidade."],
@@ -5783,9 +5808,9 @@ var MINI_THEMES=[
   ["Quem usa o posto de saúde do bairro deve…",["chegar no horário e levar o cartão","furar a fila de quem chegou antes","gritar com quem está atendendo ali"],"Horário e cartão ajudam o atendimento de todos."]] },
  {label:"🎭 Cultura",items:[
   ["No teatro, quem assiste à peça fica…",["na plateia","no palco, no lugar dos atores","atrás da cortina, escondido"],"A plateia assiste; os atores apresentam no palco."],
-  ["A capoeira mistura quais linguagens?",["Luta, dança, música e história afro-brasileira","Só corrida e natação","Só desenho e pintura"],"A capoeira mistura luta, dança, música e história afro-brasileira."],
+  ["A capoeira mistura quais linguagens?",["Luta, dança, música e história afro-brasileira","Só corrida, natação e levantamento de peso","Só desenho, pintura e colagem de papel"],"A capoeira mistura luta, dança, música e história afro-brasileira."],
   ["Onde a turma guarda fotografias e objetos antigos da história da cidade?",["No museu","Na quadra de areia","No quiosque de sorvete"],"O museu guarda fotos, documentos e objetos da memória da cidade."],
-  ["Na biblioteca, o livro emprestado deve voltar…",["no prazo combinado, do jeito que foi pego","quando a dupla lembrar, um dia","com desenhos nas páginas"],"Devolver no prazo e cuidado mantém o livro para todos."],
+  ["Na biblioteca, o livro emprestado deve voltar…",["no prazo combinado, do jeito que foi pego","quando a dupla lembrar, um dia qualquer","com desenhos feitos nas páginas do livro"],"Devolver no prazo e cuidado mantém o livro para todos."],
   ["O berimbau é instrumento de qual arte?",["Capoeira","Balé clássico","Teatro de bonecos"],"O berimbau comanda o ritmo da roda de capoeira."],
   ["Antes de fotografar uma apresentação, a dupla deve…",["perguntar se pode e respeitar a resposta","fotografar escondido com flash","subir no palco para chegar perto"],"Respeitar as regras do espaço e das pessoas vem primeiro."],
   ["Na festa da cidade, a dança tradicional que a turma apresenta faz parte de quê?",["Da cultura e da memória do nosso povo","De um dever de matemática da escola","De uma regra do trânsito da avenida"],"Danças e festas guardam a memória e a cultura da cidade."],
@@ -5799,7 +5824,7 @@ var MINI_THEMES=[
   ["Um mural pintado pela turma na escola é…",["arte que conta a história da comunidade","rabisco que deve ser apagado depressa","propaganda de produto para vender"],"Mural da turma guarda a memória da comunidade."]] },
  {label:"⚽ Esporte",items:[
   ["Antes de andar de bicicleta ou patinete, o que não pode faltar?",["Capacete","Boné virado","Óculos de festa"],"Capacete sempre, com adulto por perto e nas regras da rua."],
-  ["No jogo em dupla, um colega errou o passe. Qual atitude ajuda o time?",["Incentivar e seguir jogando juntos","Brigar e sair do jogo","Esconder a bola dele"],"Incentivar mantém o time junto e o jogo andando."],
+  ["No jogo em dupla, um colega errou o passe. Qual atitude ajuda o time?",["Incentivar e seguir jogando juntos","Brigar com o colega e sair do jogo","Esconder a bola dele para ele não jogar"],"Incentivar mantém o time junto e o jogo andando."],
   ["Quantos jogadores de cada time ficam em quadra no vôlei?",["6 jogadores","11 jogadores","3 jogadores"],"No vôlei são 6 de cada lado da rede."],
   ["Depois de correr no sol forte, o corpo pede…",["água e sombra para descansar","mais corrida sem parar","refrigerante gelado sem água"],"Água e sombra cuidam do corpo depois do esforço no calor."],
   ["A corrida do trabalhador de Nova Andradina acontece em qual data?",["1º de maio","20 de dezembro","7 de setembro"],"A Corrida do Trabalhador acontece em 1º de maio, com a Corrida Kids na véspera."],
@@ -5929,11 +5954,15 @@ function genRecovery(phase,age,mode,avoidTags,avoidQs){
   }
   function blocked(q,relax){
     if(tagSeen[qTag(q,place)])return true;
+    /* QA 30/12: afrouxar e so para o parecido — a mesma chave da
+       principal nunca entra na recuperacao enquanto houver outro
+       modelo (13 contextos repetiam o modelo das cadeiras) */
+    if(relax<2&&avoid.some(function(o){return qKey(o)===qKey(q)}))return true;
     if(relax>=1)return false;
     return avoid.some(function(o){return qNear(o,q,place)});
   }
   var out=[];
-  for(var relax=0;relax<=1&&out.length<3;relax++){
+  for(var relax=0;relax<=2&&out.length<3;relax++){
     for(var shift=0;shift<4&&out.length<3;shift++){
       for(var i=0;i<3&&out.length<3;i++){
         var q=candidate(i,shift);
@@ -6083,6 +6112,11 @@ function packCode(){
     if(slot<6&&Array.isArray(S.doneSlots)&&S.doneSlots[slot])slot++;
     err=Math.max(0,Math.min(22,Math.floor(S.totalErrors||0)));
     finalState=S.finalHit===true?1:(S.finalHit===false?2:0);
+    /* treino nao registrado (retorno direto ao fim da fase da
+       fronteira): o codigo aponta o comeco da fase para jogar
+       para valer — nunca um codigo de conclusao que nao houve
+       (e que a leitura recusaria) */
+    if(S.finalUnregistered){slot=0;err=0;finalState=0;}
     /* fase da fronteira recém-concluída ainda não registrada já
        conta como concluída na jornada guardada */
     if(slot>=6&&!S.registered){
@@ -6347,7 +6381,7 @@ function newState(charId,age,phase,mode,prog,partnerId,others){
     miniQueue:null,miniAsked:0,miniCorrect:0,miniErrors:0,miniCount:0,
     miniCurrent:null,recoveryCurrent:null,evalAnswers:{},
     turns:0,finished:false,reunited:false,visited:[0],
-    timerStart:0,timerWarned:false,bonusGiven:false,registered:false,timerPausedAt:0,timerPausedTotal:0};
+    timerStart:0,timerWarned:false,bonusGiven:false,registered:false,finalUnregistered:false,timerPausedAt:0,timerPausedTotal:0};
 }
 /* QA 30/12 rodada 05h40: nas alternativas numericas a correta era o
    valor do meio em 50-66% das principais (e o menor em 66% da
@@ -6646,7 +6680,9 @@ function startGame(state,msg){
   var ph=PHASES[S.phase];
   if(S.finished){
     renderFinalPanel();
-    say(ph.place+" com cor e sombra! 🌳",2200);
+    say(S.finalUnregistered?
+      "Treino não registrado: jogue a fase para valer para concluir. 🧪":
+      ph.place+" com cor e sombra! 🌳",2200);
   }else{
     renderTurn(msg);
     setCam(340,620,1,"overview");
@@ -6676,6 +6712,9 @@ function showCover(){
   window.scrollTo({top:0,behavior:reduced()?"auto":"smooth"});
 }
 function updateCover(){
+  /* capa de aba velha se atualiza pelo guardado (jornada e dupla)
+     antes de mostrar Continuar/codigo */
+  if(typeof window!=="undefined"&&window.__naSyncProg)window.__naSyncProg();
   var p=ensureProg();
   var next=Math.min(35,p.unlocked);
   $("startBtn").textContent=p.unlocked>=36?
@@ -6712,6 +6751,10 @@ function updateCover(){
   }
 }
 function startPhase(phase,mode){
+  /* aba velha nao comeca com jornada/dupla velhas: sincroniza pelo
+     guardado antes de conferir trava e dupla (escolha explicita
+     feita depois, ja na aba atualizada, continua valendo) */
+  if(typeof window!=="undefined"&&window.__naSyncProg)window.__naSyncProg();
   if(!phaseUnlocked(phase,mode)){
     var text=mode==="livre"?
       "🔒 O Modo Livre desbloqueia só ao concluir as 36 fases do Modo Escola — e cada fase livre libera a seguinte.":
@@ -6747,6 +6790,7 @@ function startPhase(phase,mode){
 
 /* mapa geral: rotas e fases com trava */
 function renderMap(){
+  if(typeof window!=="undefined"&&window.__naSyncProg)window.__naSyncProg();
   var p=ensureProg();p.coins=coinBalance(p);
   var html='<h2>🗺️ Mapa da Cidade Sorriso</h2>'+
    '<p>Um só mapa para os dois modos: <b>6 rotas × 6 fases = 36 fases</b> do Modo Escola. '+
@@ -6875,6 +6919,19 @@ function evalHtml(){
 }
 function evalSummary(){
   var ans=S.evalAnswers||{},ph=PHASES[S.phase];
+  if(S.finalUnregistered){
+    var linesU=EVAL_QS.map(function(eq){
+      return eq.q.replace(/^\S+\s/,"")+" "+
+        (typeof ans[eq.key]==="number"?eq.opts[ans[eq.key]]:"(sem marcar)");
+    });
+    return "Relatório de treino não registrado — Fase "+(S.phase+1)+
+     " de 36: "+ph.place+" ("+(S.mode==="livre"?"Modo Livre viagem":"Modo Escola")+
+     ", trilha "+(S.age==="79"?"7–9":"10–12")+
+     "). O retorno chegou direto ao fim da fase, sem jogar as perguntas aqui: "+
+     "sem selo, sem pontos somados, sem moedas e sem código de conclusão. "+
+     "Caixinha de avaliação (sem nota): "+linesU.join(" · ")+
+     ". Para registrar a fase, jogá-la para valer do começo.";
+  }
   var lines=EVAL_QS.map(function(eq){
     return eq.q.replace(/^\S+\s/,"")+" "+
       (typeof ans[eq.key]==="number"?eq.opts[ans[eq.key]]:"(sem marcar)");
@@ -6934,7 +6991,12 @@ function bindEval(){
 }
 /* final da fase: bônus de rapidez, registro no progresso, selo */
 function registerCompletion(){
-  if(S.registered)return;
+  /* aba velha jogando sincroniza pelo guardado antes de registrar:
+     se outra aba ja concluiu a fronteira, aqui vira treino, sem
+     dobrar selo/moeda nem sobrescrever a dupla salva */
+  if(typeof window!=="undefined"&&window.__naSyncProg)window.__naSyncProg();
+  /* treino nao registrado nunca registra jornada, selo ou moeda */
+  if(S.registered||S.finalUnregistered)return;
   S.registered=true;
   var p=S.prog,tier=sealTier();
   var frontier=(S.mode==="escola"&&S.phase===p.unlocked)||
@@ -6959,12 +7021,28 @@ function registerCompletion(){
 }
 function renderFinalPanel(){
   registerCompletion();stopTimer();updateTimerUi();
+  var ph=PHASES[S.phase];
+  if(S.finalUnregistered){
+    /* retorno direto ao fim da fase da fronteira, sem jogar as
+       perguntas aqui: a tela nao afirma fase completa, selo nem
+       pontos ganhos — e treino nao registrado, sem somar nada */
+    setCam(340,620,0.8,"final");
+    say("Treino não registrado, dupla. 🧪",2800);
+    panel('<h2 style="text-align:center">🧪 Treino não registrado</h2>'+
+     '<p class="sub" style="text-align:center;margin-bottom:6px">'+
+     'Este retorno chegou direto ao fim da <b>Fase '+(S.phase+1)+' de 36 — '+ph.place+
+     '</b>, sem jogar as perguntas aqui. <b>Nada foi registrado:</b> a fase não conta '+
+     'como completa, sem selo, sem pontos ganhos e sem moedas. Para concluir, '+
+     'jogue a fase para valer, do começo, em dupla. 🌳</p>'+
+     '<button class="bigbtn pulse" id="sealBtn" style="margin-top:4px">🧪 Ver o resumo do treino</button>',true);
+    $("sealBtn").addEventListener("click",showSeal);
+    return;
+  }
   sWin();confetti(170);buzz([60,60,60,60,140]);
   setCam(340,620,0.8,"final");
   SLOTS.forEach(function(s,i){applyRestore(i)});
   pawnMood("celebrate",2400);say("Conseguimos, turma! 🏆",2800);
   flyToHud("🏅",true);
-  var ph=PHASES[S.phase];
   panel('<h2 style="text-align:center">🏆 '+ph.place+' recuperou a cor e a sombra!</h2>'+
    '<p class="sub" style="text-align:center;margin-bottom:6px">'+
    (S.phase===0&&S.mode==="escola"?
@@ -6976,9 +7054,13 @@ function renderFinalPanel(){
 }
 function showSeal(){
   registerCompletion();
-  sWin();confetti(130);buzz([50,50,110]);
+  var unreg=!!S.finalUnregistered;
+  if(!unreg){sWin();confetti(130);buzz([50,50,110]);}
   var tier=sealTier(),ph=PHASES[S.phase],p=S.prog;
-  var report=SLOTS.map(function(slot,i){
+  var report=unreg?SLOTS.map(function(slot){
+    return "<tr><td>"+slot.icon+" <b>"+slot.name+"</b><br>Não jogado neste retorno</td>"+
+      "<td>—</td><td>—</td></tr>";
+  }).join(""):SLOTS.map(function(slot,i){
     if(i<(S.codeRestoredSlot||0))
       return "<tr><td>"+slot.icon+" <b>"+slot.name+"</b><br>Restaurada pelo código curto</td>"+
         "<td>—</td><td>—</td></tr>";
@@ -6986,7 +7068,9 @@ function showSeal(){
       "<td>"+(S.errorsBySlot[i]||0)+"</td><td>⭐ "+(S.pointsBySlot[i]||0)+"</td></tr>";
   }).join("");
   var nextHtml="";
-  if(S.mode==="escola"&&S.phase<35)
+  if(unreg)
+    nextHtml='<button class="bigbtn pulse" id="nextBtn">▶ Jogar a Fase '+(S.phase+1)+' para valer: '+ph.place+'</button>';
+  else if(S.mode==="escola"&&S.phase<35)
     nextHtml='<button class="bigbtn pulse" id="nextBtn">▶ Próxima fase: '+PHASES[S.phase+1].place+'</button>';
   else if(S.mode==="escola"&&S.phase===35)
     nextHtml='<p style="text-align:center"><b>🚀 Modo Escola completo! O Modo Livre '+(p.livre>0?"já está desbloqueado":"foi desbloqueado")+'</b> — viagem mais puxada no mesmo mapa: esporte nacional, Brasil, atualidades, Mato Grosso do Sul, português e matemática. E as moedas guardadas ('+p.coins+' 🪙) liberam agora na área de recompensa: monte seu avatar e escolha seus itens, sem dinheiro real e sem ranking.</p>'+
@@ -6998,6 +7082,15 @@ function showSeal(){
   else
     nextHtml='<p style="text-align:center"><b>🏆 Jornada completa!</b> Escola e Modo Livre vencidos. A Cidade Sorriso inteira recuperou a cor e a sombra!</p>';
   $("finalSheet").innerHTML=
+   (unreg?
+   '<div class="seal bronze"><span>🧪 TREINO</span><b style="font-size:'+(ph.short.length>16?"14px":"19px")+'">'+ph.icon+' '+ph.short+'</b><span>sem selo</span></div>'+
+   '<h2 style="text-align:center">🧪 Resumo de treino — fase não registrada</h2>'+
+   '<p style="text-align:center">'+charOf().name+' e '+partnerOf().name+', este retorno chegou '+
+   'direto ao fim da fase, sem jogar as perguntas aqui.<br><b>Nada foi somado:</b> sem selo, '+
+   'sem pontos ganhos, sem moedas — e a fase <b>não conta como completa</b>.<br>Trilha '+
+   (S.age==="79"?"Exploradores 7–9":"Guardiões 10–12")+' · '+(S.mode==="livre"?"Modo Livre":"Modo Escola")+
+   '<br>'+ROUTES[routeOf(S.phase)].icon+' '+ROUTES[routeOf(S.phase)].name+' · 🪙 '+p.coins+' moedas de saldo (sem alteração)</p>'
+   :
    '<div class="seal '+(tier.key==="ouro"?"":tier.key)+'"><span>★ '+tier.label.toUpperCase()+' ★</span><b style="font-size:'+(ph.short.length>16?"14px":"19px")+'">'+ph.icon+' '+ph.short+'</b><span>Fase '+(S.phase+1)+' de 36 completa</span></div>'+
    '<h2 style="text-align:center">'+tier.emoji+' Selo '+tier.label+' — '+ph.place+'!</h2>'+
    '<p style="text-align:center">Parabéns, '+charOf().name+' e '+partnerOf().name+'!<br>⭐ <b>'+S.points+' pontos</b>'+
@@ -7005,15 +7098,18 @@ function showSeal(){
    S.totalErrors+(S.totalErrors===1?" erro":" erros")+' nas 6 perguntas principais · Trilha '+
    (S.age==="79"?"Exploradores 7–9":"Guardiões 10–12")+' · '+(S.mode==="livre"?"Modo Livre":"Modo Escola")+
    '<br>'+ROUTES[routeOf(S.phase)].icon+' '+ROUTES[routeOf(S.phase)].name+' · 🪙 '+p.coins+' moedas de saldo'+
-   (S.wasFrontier?"":"<br>(fase já concluída antes: selo de treino, sem somar moedas de novo)")+'</p>'+
-   '<h3 class="sec-title">📋 Relatório da fase</h3>'+
+   (S.wasFrontier?"":"<br>(fase já concluída antes: selo de treino, sem somar moedas de novo)")+'</p>')+
+   '<h3 class="sec-title">📋 '+(unreg?"Resumo do treino (sem registro)":"Relatório da fase")+'</h3>'+
    '<table class="report"><tr><th>Conteúdo</th><th>Erros</th><th>Pontos</th></tr>'+report+'</table>'+
-   ((S.codeRestoredSlot||0)>0?'<p>O código curto guardou o <b>total de erros e o selo</b>; o detalhe por conteúdo da parte restaurada não cabe no código curto.</p>':"")+
-   (S.miniAsked?'<p>⚡ <b>Perguntinhas do caminho:</b> '+S.miniCorrect+' de '+S.miniAsked+
+   (!unreg&&(S.codeRestoredSlot||0)>0?'<p>O código curto guardou o <b>total de erros e o selo</b>; o detalhe por conteúdo da parte restaurada não cabe no código curto.</p>':"")+
+   (!unreg&&S.miniAsked?'<p>⚡ <b>Perguntinhas do caminho:</b> '+S.miniCorrect+' de '+S.miniAsked+
      ' certas ('+S.miniErrors+(S.miniErrors===1?" erro":" erros")+') — elas não pesam no selo.</p>':"")+
-   '<p>🏅 <b>Como o selo é calculado:</b> ouro com até 1 erro nas principais, prata com 2–3 erros, '+
-   'bronze com 4 ou mais erros ou sem acertar o desafio final. Relatório só da dupla, sem ranking público.</p>'+
-   (S.phase===0&&S.mode==="escola"?
+   (unreg?'<p>🏅 <b>Para registrar:</b> jogue a fase para valer, do começo, em dupla. '+
+   'Ao concluir jogando, vêm o selo, os pontos, as moedas e o código curto da partida. '+
+   'Relatório só da dupla, sem ranking público.</p>'
+   :'<p>🏅 <b>Como o selo é calculado:</b> ouro com até 1 erro nas principais, prata com 2–3 erros, '+
+   'bronze com 4 ou mais erros ou sem acertar o desafio final. Relatório só da dupla, sem ranking público.</p>')+
+   (!unreg&&S.phase===0&&S.mode==="escola"?
      '<h3 class="sec-title">O que a turma aprendeu</h3><ul>'+
      '<li>🔤 <b>Português:</b> ler a placa, o cartaz e o bilhete da praça com atenção.</li>'+
      '<li>🔢 <b>Matemática:</b> somar compras do quiosque e calcular o troco.</li>'+
@@ -7022,16 +7118,18 @@ function showSeal(){
      '<li>♻️ <b>Coleta seletiva:</b> 🔴 plástico · 🔵 papel · 🟢 vidro · 🟡 metal · 🟤 orgânico.</li>'+
      '<li>🌟 <b>Desafio final:</b> ler, separar os dados e resolver em duas etapas, em dupla.</li></ul>':"")+
    (ph.fact?'<p>💡 <b>Curiosidade:</b> '+ph.fact+'</p>':"")+
-   (!(S.phase===0&&S.mode==="escola")?
+   (!unreg&&!(S.phase===0&&S.mode==="escola")?
      '<h3 class="sec-title">💬 Frase da dupla: o que aprendemos aqui?</h3>'+
      '<div class="learnRow" id="learnRow">'+
      ["Ler com atenção antes de responder","Separar os dados e resolver em etapas","Cuidar do lugar e das pessoas"]
        .map(function(t){return '<button class="ghostbtn learnBtn">'+t+'</button>'}).join("")+
      '</div><p class="msg ok" id="learnMsg" role="status"></p>':"")+
    '<p>🎯 <b>Foco desta fase:</b> '+focusText(S.phase,S.mode)+'</p>'+evalHtml()+
-   '<p>Anote o <b>código curto e único da sua partida</b> no caderno (só 10 caracteres; ele guarda a dupla, a trilha, o modo e a fase onde vocês estão — inclusive treino —, a jornada, a pergunta, os erros exatos, as moedas ganhas e os desbloqueios — e nenhuma combinação diferente gera o mesmo código):</p>'+
+   (unreg?'<p><b>Sem código de conclusão neste treino:</b> o código curto da partida '+
+     'só nasce ao jogar e concluir a fase para valer.</p>'
+   :'<p>Anote o <b>código curto e único da sua partida</b> no caderno (só 10 caracteres; ele guarda a dupla, a trilha, o modo e a fase onde vocês estão — inclusive treino —, a jornada, a pergunta, os erros exatos, as moedas ganhas e os desbloqueios — e nenhuma combinação diferente gera o mesmo código):</p>'+
    '<div class="codebig" id="codeBig">'+makeCode()+'</div>'+
-   '<div class="row"><button class="ghostbtn" id="copyCodeBtn">📋 Copiar o código</button></div>'+nextHtml+
+   '<div class="row"><button class="ghostbtn" id="copyCodeBtn">📋 Copiar o código</button></div>')+nextHtml+
    '<div class="row"><button class="ghostbtn" id="mapBtn2">🗺️ Mapa das fases</button>'+
    '<button class="ghostbtn" id="againBtn">↺ Voltar ao início</button></div>';
   $("finalSheet").className="sheet open";
@@ -7051,7 +7149,8 @@ function showSeal(){
   var gr=$("goReward");if(gr)gr.addEventListener("click",function(){if(window.showReward)showReward()});
   var nb=$("nextBtn");
   if(nb)nb.addEventListener("click",function(){
-    if(S.mode==="escola"&&S.phase===35)startPhase(Math.min(35,S.prog.livre),"livre");
+    if(S.finalUnregistered)startPhase(S.phase,S.mode);
+    else if(S.mode==="escola"&&S.phase===35)startPhase(Math.min(35,S.prog.livre),"livre");
     else startPhase(S.phase+1,S.mode);
   });
   $("mapBtn2").addEventListener("click",function(){sClick();
@@ -7273,19 +7372,25 @@ function buildTeacherDocs(){
       if(!window.confirm("Aplicar este código substitui o progresso atual ("+curT+" fases) neste aparelho pela jornada do código ("+newT+" fases). O progresso atual fica guardado como reserva. Continuar?")){
         msg.className="msg err";msg.textContent="Código não aplicado — seu progresso atual continua guardado.";return}
       try{window.localStorage.setItem("na-prog-backup",JSON.stringify({
-        t:Date.now(),unlocked:cur.unlocked||0,livre:cur.livre||0,
-        owned:cur.owned||0,style:cur.style||0}))}catch(e){}
+        t:Date.now(),uid:cur.uid,unlocked:cur.unlocked||0,livre:cur.livre||0,
+        livreUnlocked:!!cur.livreUnlocked,owned:cur.owned||0,style:cur.style||0,
+        goldE:cur.goldE||0,silverE:cur.silverE||0,goldL:cur.goldL||0,
+        silverL:cur.silverL||0,timer:cur.timer!==false,extra:!!cur.extra,
+        duo:Array.isArray(cur.duo)?cur.duo.slice(0,2):null,
+        age:cur.age||null,
+        others:Array.isArray(cur.others)?cur.others.slice(0,4):null}))}catch(e){}
     }
-    var keptDuo=false;
-    if(selTouched&&(selChar!==st.char||selPartner!==st.partner)){
-      st.char=selChar;st.partner=selPartner;st.others=selOthers;
-      if(st.prog){st.prog.duo=[selChar,selPartner];st.prog.age=st.age;
-        st.prog.others=selOthers;}
-      keptDuo=true;
-    }
-    msg.className="msg ok";msg.textContent="Código aceito! Jornada restaurada pelo código curto e único."+
-      (keptDuo?" Dupla escolhida na capa mantida: "+charById(st.char).name+" + "+charById(st.partner).name+".":"");
+    /* QA 30/12: o codigo guarda a dupla — ela volta como foi
+       anotada no caderno, mesmo se a crianca tocou num personagem
+       na capa antes de digitar (antes o toque trocava a dupla do
+       codigo em silencio: Sofia virava quem estava na capa) */
+    msg.className="msg ok";msg.textContent="Código aceito! Jornada restaurada pelo código curto e único, com a dupla do código: "+
+      charById(st.char).name+" + "+charById(st.partner).name+".";
     sGood();
+    /* regresso confirmado nao mescla; codigo que avanca nao
+       apaga jornada maior guardada por outra aba */
+    window.__progRegressOk=(newT<=curT);
+    if(typeof refreshBackupBtn==="function")refreshBackupBtn();
     startGame(st,"Bem-vindos de volta, dupla! Progresso restaurado pelo código curto — Fase "+
       (st.phase+1)+" de 36 ("+PHASES[st.phase].place+"), pergunta "+Math.min(6,st.slot+1)+" de 6.");
   });
@@ -7345,6 +7450,69 @@ function buildTeacherDocs(){
   $("codeInput").addEventListener("keydown",function(e){
     if(e.key==="Enter"){e.preventDefault();$("codeGo").click();}
   });
+  /* reserva do codigo aplicado: promessa da confirmacao tem
+     caminho de volta de verdade, com confirmacao */
+  var backupBtn=$("backupBtn");
+  function refreshBackupBtn(){
+    if(!backupBtn)return;
+    var has=false;
+    try{var bk=JSON.parse(window.localStorage.getItem("na-prog-backup")||"null");
+      has=!!(bk&&typeof bk==="object"&&typeof bk.unlocked==="number")}catch(e){}
+    backupBtn.style.display=has?"":"none";
+  }
+  if(backupBtn)backupBtn.addEventListener("click",function(){
+    var bk=null;
+    try{bk=JSON.parse(window.localStorage.getItem("na-prog-backup")||"null")}catch(e){}
+    if(!bk)return;
+    var cur=ensureProg(),curT=(cur.unlocked||0)+(cur.livre||0);
+    /* QA 30/12 ultima busca: a reserva passa pelo mesmo saneamento do
+       progresso guardado e do codigo — reserva corrompida nao inventa
+       item, selo, estilo nem dupla que nao existe (antes: duo invalida
+       virava "Nina + Nina" na capa e owned no teto liberava a loja). */
+    function bkClamp(v,hi){v=Math.floor(+v);return isFinite(v)?Math.max(0,Math.min(hi,v)):0}
+    var bkU=bkClamp(bk.unlocked,36),
+        bkL=bkU>=36?bkClamp(bk.livre,36):0,bkT=bkU+bkL;
+    if(!window.confirm("Restaurar o progresso guardado como reserva ("+bkT+
+      " fases) no lugar do atual ("+curT+" fases) neste aparelho?"))return;
+    var p=ensureProg();
+    if(typeof bk.uid==="number"&&isFinite(bk.uid))p.uid=bk.uid;
+    p.unlocked=bkU;p.livre=bkL;
+    p.livreUnlocked=p.unlocked>=36;
+    p.owned=bkClamp(bk.owned,4294967295);p.style=bkClamp(bk.style,15);
+    p.goldE=bkClamp(bk.goldE,36);p.silverE=bkClamp(bk.silverE,36);
+    p.goldL=bkClamp(bk.goldL,36);p.silverL=bkClamp(bk.silverL,36);
+    if(p.goldE+p.silverE>p.unlocked){
+      p.silverE=Math.max(0,p.unlocked-p.goldE);
+      if(p.goldE>p.unlocked)p.goldE=p.unlocked;}
+    if(p.goldL+p.silverL>p.livre){
+      p.silverL=Math.max(0,p.livre-p.goldL);
+      if(p.goldL>p.livre)p.goldL=p.livre;}
+    if(p.unlocked<36||spentOf(p.owned)>50*(p.unlocked+p.livre))p.owned=0;
+    p.timer=bk.timer!==false;p.extra=!!bk.extra;
+    p.duo=(Array.isArray(bk.duo)&&bk.duo.length===2&&bk.duo[0]!==bk.duo[1]&&
+      CHARS.some(function(c){return c.id===bk.duo[0]})&&
+      CHARS.some(function(c){return c.id===bk.duo[1]}))?bk.duo.slice(0,2):null;
+    p.age=(bk.age==="79"||bk.age==="1012")?bk.age:null;
+    p.others=(Array.isArray(bk.others)&&bk.others.length===4&&
+      bk.others.every(function(id){return CHARS.some(function(c){return c.id===id})&&
+        (!p.duo||(id!==p.duo[0]&&id!==p.duo[1]))})&&
+      new Set(bk.others).size===4)?bk.others.slice(0,4):null;
+    if(p.duo&&p.duo[0]!==p.duo[1]){selChar=p.duo[0];selPartner=p.duo[1];
+      if(p.age)selAge=p.age;selOthers=p.others;selTouched=false;
+      renderChars();
+      Array.prototype.forEach.call(document.querySelectorAll(".age"),function(x){
+        x.setAttribute("aria-pressed",x.getAttribute("data-age")===selAge?"true":"false")});}
+    PREF.timer=p.timer;PREF.extra=p.extra;
+    window.__progRegressOk=true;
+    document.dispatchEvent(new Event("click"));
+    try{window.localStorage.removeItem("na-prog-backup")}catch(e){}
+    refreshBackupBtn();updateCover();renderMap();sGood();
+    var msg=$("codeMsg");msg.className="msg ok";
+    msg.textContent="Progresso da reserva restaurado: "+bkT+" fases de jornada de volta neste aparelho.";
+  });
+  refreshBackupBtn();
+  var _ct=$("codeToggle");
+  if(_ct)_ct.addEventListener("click",refreshBackupBtn);
   ensureProg();updateCover();renderMap();
 })();
 </script>
@@ -7899,7 +8067,7 @@ document.addEventListener("DOMContentLoaded",function(){
         turns:S.turns,finished:S.finished,reunited:S.reunited,
         stage:S.stage||null,stageSteps:S.stageSteps||0,stagePos:(S.stagePos===undefined?S.pos:S.stagePos),
         bonusEligible:S.bonusEligible!==false,
-        visited:S.visited,registered:!!S.registered,wasFrontier:!!S.wasFrontier,speedBonus:!!S.speedBonus,bonusGiven:!!S.bonusGiven,
+        visited:S.visited,registered:!!S.registered,finalUnregistered:!!S.finalUnregistered,wasFrontier:!!S.wasFrontier,speedBonus:!!S.speedBonus,bonusGiven:!!S.bonusGiven,
         codeRestoredSlot:S.codeRestoredSlot||0,okHist:Array.isArray(S.okHist)?S.okHist.slice(-4):[],
         /* cronômetro suave não zera ao recarregar: o tempo já
            corrido volta junto (recarregar não renova o bônus) */
@@ -7976,21 +8144,188 @@ document.addEventListener("DOMContentLoaded",function(){
      comprar na recompensa pela capa e fechar o jogo não pode zerar
      o que a dupla conquistou (QA 29/12). */
   var PROG_KEY="na-prog";
+  var lastProgOut=null; /* ultimo estado que ESTA aba gravou/leu */
+  var saveProgBusy=false;
+  /* escolha EXPLICITA de dupla nesta aba (tocar personagem ou
+     misturar as outras duplas) e quando ela aconteceu; trocar so
+     a trilha nao e escolha de dupla e nao ressuscita dupla velha
+     carimbada na capa de uma aba desatualizada */
+  var duoChosenAt=0,duoChoicePending=false;
+  document.addEventListener("click",function(e){
+    var t=e.target;
+    if(t&&t.closest&&(t.closest(".char")||t.closest("#shuffleOthers"))){
+      duoChosenAt=Date.now();duoChoicePending=true;
+    }
+  },true);
+  function progSnapshot(out){try{return JSON.parse(JSON.stringify(out))}catch(e){return null}}
+  function validDuo(d){
+    return Array.isArray(d)&&d.length===2&&d[0]!==d[1]&&
+      CHARS.some(function(c){return c.id===d[0]})&&
+      CHARS.some(function(c){return c.id===d[1]});
+  }
+  function validOthers(o,duo){
+    return (Array.isArray(o)&&o.length===4&&
+      o.every(function(id){return CHARS.some(function(c){return c.id===id})&&
+        (!duo||(id!==duo[0]&&id!==duo[1]))})&&
+      new Set(o).size===4)?o.slice(0,4):null;
+  }
+  /* memoria e capa desta aba acompanham a dupla guardada adotada:
+     toque antigo na capa (selTouched) ja estava gravado e nao pode
+     manter a dupla velha na tela nem no Continuar — so escolha
+     explicita feita DEPOIS, ja com a aba atualizada, troca a dupla */
+  function syncDuoToCover(p,out){
+    if(!validDuo(out.duo))return;
+    p.duo=out.duo.slice(0,2);
+    p.duoAt=(typeof out.duoAt==="number"&&isFinite(out.duoAt))?out.duoAt:0;
+    if(out.age==="79"||out.age==="1012")p.age=out.age;
+    p.others=validOthers(out.others,p.duo);
+    selChar=p.duo[0];selPartner=p.duo[1];
+    if(p.age)selAge=p.age;
+    selOthers=p.others;selTouched=false;
+    if(typeof renderChars==="function")renderChars();
+    Array.prototype.forEach.call(document.querySelectorAll(".age"),function(b){
+      b.setAttribute("aria-pressed",b.getAttribute("data-age")===selAge?"true":"false")});
+    if(typeof updateCover==="function")updateCover();
+  }
   function saveProg(){
+    if(saveProgBusy)return;
+    saveProgBusy=true;
     try{
       var p=(typeof PROG!=="undefined"&&PROG)||(S&&S.prog);
       if(!p)return;
-      window.localStorage.setItem(PROG_KEY,JSON.stringify({
+      var out={
         uid:p.uid,unlocked:p.unlocked||0,livre:p.livre||0,
         livreUnlocked:!!p.livreUnlocked,owned:p.owned||0,
         style:p.style||0,goldE:p.goldE||0,silverE:p.silverE||0,
         goldL:p.goldL||0,silverL:p.silverL||0,
         timer:p.timer!==false,extra:!!p.extra,
-        duo:Array.isArray(p.duo)?p.duo.slice(0,2):null,
-        age:p.age||null,others:Array.isArray(p.others)?p.others.slice(0,4):null,
-        lineage:Array.isArray(p.lineage)?p.lineage.slice(-12):[],seenQ:Array.isArray(p.seenQ)?p.seenQ.slice(-400):[]}));
-    }catch(e){}
+        duo:validDuo(p.duo)?p.duo.slice(0,2):null,
+        duoAt:(typeof p.duoAt==="number"&&isFinite(p.duoAt))?p.duoAt:0,
+        age:p.age||null,others:validOthers(p.others,p.duo),
+        lineage:Array.isArray(p.lineage)?p.lineage.slice(-12):[],seenQ:Array.isArray(p.seenQ)?p.seenQ.slice(-400):[]};
+      /* escolha explicita nova nesta aba carimba a hora da dupla */
+      if(duoChoicePending&&validDuo(out.duo)&&
+         (!lastProgOut||JSON.stringify(out.duo)!==JSON.stringify(lastProgOut.duo)||
+          JSON.stringify(out.others)!==JSON.stringify(lastProgOut.others)))
+        out.duoAt=duoChosenAt;
+      /* QA 30/12 (duas abas): aba velha aberta nao apaga a jornada
+         que a outra aba avancou — progresso guardado nunca regride
+         sem confirmacao. Regresso confirmado (codigo/reserva)
+         marca __progRegressOk e grava como esta, uma vez. */
+      if(window.__progRegressOk){window.__progRegressOk=false;}
+      else{
+        var stored=null;
+        try{stored=JSON.parse(window.localStorage.getItem(PROG_KEY)||"null")}catch(e){}
+        if(stored&&typeof stored==="object"){
+          var sU=Math.max(0,Math.min(36,Math.floor(+stored.unlocked)||0)),
+              sL=sU>=36?Math.max(0,Math.min(36,Math.floor(+stored.livre)||0)):0;
+          var storedDuo=validDuo(stored.duo)?stored.duo.slice(0,2):null;
+          var storedDuoAt=(typeof stored.duoAt==="number"&&isFinite(stored.duoAt))?stored.duoAt:0;
+          /* QA 30/12 ultima busca (duas abas, mesma jornada): campo que
+             esta aba nao mudou desde o ultimo salvamento e a outra aba
+             mudou — comprar/devolver item, montar avatar, trocar a
+             dupla (Sofia!) — nao regride quando a aba velha clica ou o
+             salvamento de 5s roda. Campo mudado NESTA aba vence. */
+          if(sU+sL===out.unlocked+out.livre&&lastProgOut){
+            var duoAdopted=false;
+            ["uid","owned","style","timer","extra","age"].forEach(function(k){
+              if(JSON.stringify(out[k])===JSON.stringify(lastProgOut[k])&&
+                 stored[k]!==undefined&&
+                 JSON.stringify(stored[k])!==JSON.stringify(out[k]))
+                out[k]=stored[k];
+            });
+            /* dupla guardada nao regride por aba velha: ela so perde
+               para escolha explicita de dupla feita nesta aba DEPOIS
+               da escolha guardada (duoAt). Carimbo velho de capa
+               (trilha, Continuar, retorno) nao e escolha de dupla. */
+            if(storedDuo&&JSON.stringify(storedDuo)!==JSON.stringify(out.duo)){
+              var explicitFresh=duoChoicePending&&duoChosenAt>storedDuoAt&&
+                JSON.stringify(out.duo)!==JSON.stringify(lastProgOut.duo);
+              if(!explicitFresh){
+                out.duo=storedDuo;out.duoAt=storedDuoAt;
+                out.others=validOthers(stored.others,storedDuo);
+                duoAdopted=true;duoChoicePending=false;
+              }
+            }else if(storedDuo&&storedDuoAt>out.duoAt){
+              out.duoAt=storedDuoAt;
+              if(JSON.stringify(out.others)===JSON.stringify(lastProgOut.others))
+                out.others=validOthers(stored.others,storedDuo);
+            }
+            if(Array.isArray(stored.seenQ)){
+              var seenSet={};(out.seenQ||[]).concat(stored.seenQ).forEach(function(x){
+                if(typeof x==="string"&&x.length<=8)seenSet[x]=1});
+              out.seenQ=Object.keys(seenSet).slice(-400);
+            }
+            if(Array.isArray(stored.lineage)){
+              var linByKey={};
+              (out.lineage||[]).concat(stored.lineage).forEach(function(e){
+                if(e&&typeof e.key==="string"&&Array.isArray(e.tags)&&
+                   (!linByKey[e.key]||e.tags.length>linByKey[e.key].tags.length))
+                  linByKey[e.key]=e;});
+              out.lineage=Object.keys(linByKey).map(function(k){return linByKey[k]}).slice(-12);
+            }
+            /* memoria desta aba acompanha o mesclado: a loja e a capa
+               nao mostram saldo/dupla velhos depois da mescla */
+            p.owned=out.owned;p.style=out.style;
+            p.timer=out.timer;p.extra=out.extra;
+            if(typeof out.uid==="number"&&isFinite(out.uid))p.uid=out.uid;
+            if(duoAdopted)syncDuoToCover(p,out);
+            else if(validDuo(out.duo)){
+              p.duo=out.duo.slice(0,2);p.duoAt=out.duoAt;
+              if(out.age==="79"||out.age==="1012")p.age=out.age;
+              p.others=validOthers(out.others,p.duo);
+            }
+            if(typeof p.coins==="number")p.coins=coinBalance(p);
+          }
+          if(sU+sL>out.unlocked+out.livre){
+            /* jornada guardada e maior: ela manda inteira — e esta
+               aba se atualiza em memoria e na capa (jornada, dupla,
+               trilha), em vez de seguir velha e sobrescrever a dupla
+               salva ao alcancar a jornada. Escolha de dupla feita
+               na aba desatualizada nao vale: com a capa atualizada,
+               a crianca escolhe de novo se quiser trocar. */
+            out.uid=stored.uid;out.unlocked=sU;out.livre=sL;
+            out.livreUnlocked=sU>=36;
+            out.owned=stored.owned||0;out.style=stored.style||0;
+            out.goldE=stored.goldE||0;out.silverE=stored.silverE||0;
+            out.goldL=stored.goldL||0;out.silverL=stored.silverL||0;
+            if(storedDuo){out.duo=storedDuo;out.duoAt=storedDuoAt;
+              out.others=validOthers(stored.others,storedDuo);}
+            out.age=(stored.age==="79"||stored.age==="1012")?stored.age:out.age;
+            out.timer=stored.timer!==false;out.extra=!!stored.extra;
+            if(Array.isArray(stored.lineage))out.lineage=stored.lineage;
+            if(Array.isArray(stored.seenQ))out.seenQ=stored.seenQ;
+            duoChoicePending=false;
+            p.unlocked=out.unlocked;p.livre=out.livre;
+            p.livreUnlocked=out.livreUnlocked;
+            p.owned=out.owned;p.style=out.style;
+            p.goldE=out.goldE;p.silverE=out.silverE;
+            p.goldL=out.goldL;p.silverL=out.silverL;
+            p.timer=out.timer;p.extra=out.extra;
+            if(typeof out.uid==="number"&&isFinite(out.uid))p.uid=out.uid;
+            if(Array.isArray(out.lineage))p.lineage=out.lineage.slice(-12);
+            if(Array.isArray(out.seenQ))p.seenQ=out.seenQ.slice(-400);
+            if(typeof p.coins==="number")p.coins=coinBalance(p);
+            if(storedDuo)syncDuoToCover(p,out);
+            else if(typeof updateCover==="function")updateCover();
+          }else{
+            out.goldE=Math.max(out.goldE,Math.floor(+stored.goldE)||0);
+            out.silverE=Math.max(out.silverE,Math.floor(+stored.silverE)||0);
+            out.goldL=Math.max(out.goldL,Math.floor(+stored.goldL)||0);
+            out.silverL=Math.max(out.silverL,Math.floor(+stored.silverL)||0);
+          }
+        }
+      }
+      window.localStorage.setItem(PROG_KEY,JSON.stringify(out));
+      lastProgOut=progSnapshot(out);
+      if(duoChoicePending&&validDuo(out.duo)&&duoChosenAt<=out.duoAt)
+        duoChoicePending=false;
+      if(validDuo(out.duo)){p.duo=out.duo.slice(0,2);p.duoAt=out.duoAt;}
+    }catch(e){}finally{saveProgBusy=false;}
   }
+  /* capa/mapa/Continuar de aba velha sincronizam pelo guardado
+     antes de mostrar ou comecar (updateCover/startPhase/renderMap) */
+  window.__naSyncProg=saveProg;
   function loadProg(){
     try{
       var d=JSON.parse(window.localStorage.getItem(PROG_KEY)||"null");
@@ -8000,9 +8335,18 @@ document.addEventListener("DOMContentLoaded",function(){
       if(typeof d.uid==="number"&&isFinite(d.uid))p.uid=d.uid;
       p.unlocked=clamp(d.unlocked,36);p.livre=clamp(d.livre,36);
       if(p.unlocked<36){p.livre=0;p.livreUnlocked=false}else p.livreUnlocked=true; /* sem escola completa nao libera Livre/loja */
-      p.owned=clamp(d.owned,4294967295);p.style=clamp(d.style,4294967295); /* base 4, 16 itens: teto 4^16-1, nao 1e9 (QA 29/12 23h30) */
+      p.owned=clamp(d.owned,4294967295);p.style=clamp(d.style,15);
       p.goldE=clamp(d.goldE,36);p.silverE=clamp(d.silverE,36);
       p.goldL=clamp(d.goldL,36);p.silverL=clamp(d.silverL,36);
+      /* QA 30/12: guardado incoerente nao inventa selo nem item —
+         mesma coerencia do retorno por link e do codigo */
+      if(p.goldE+p.silverE>p.unlocked){
+        p.silverE=Math.max(0,p.unlocked-p.goldE);
+        if(p.goldE>p.unlocked)p.goldE=p.unlocked;}
+      if(p.goldL+p.silverL>p.livre){
+        p.silverL=Math.max(0,p.livre-p.goldL);
+        if(p.goldL>p.livre)p.goldL=p.livre;}
+      if(p.unlocked<36||spentOf(p.owned)>50*(p.unlocked+p.livre))p.owned=0;
       p.timer=d.timer!==false;p.extra=!!d.extra;
       if(Array.isArray(d.lineage))p.lineage=d.lineage.filter(function(e){return e&&typeof e.key==="string"&&Array.isArray(e.tags)}).slice(-12);
       if(Array.isArray(d.seenQ))p.seenQ=d.seenQ.filter(function(x){return typeof x==="string"&&x.length<=8}).slice(-400);
@@ -8013,6 +8357,7 @@ document.addEventListener("DOMContentLoaded",function(){
          CHARS.some(function(c){return c.id===d.duo[0]})&&
          CHARS.some(function(c){return c.id===d.duo[1]})){
         p.duo=[d.duo[0],d.duo[1]];
+        p.duoAt=(typeof d.duoAt==="number"&&isFinite(d.duoAt))?d.duoAt:0;
         if(d.age==="79"||d.age==="1012")p.age=d.age;
         p.others=(Array.isArray(d.others)&&d.others.length===4)?d.others.slice():null;
         if(!selTouched){selChar=p.duo[0];selPartner=p.duo[1];
@@ -8023,6 +8368,17 @@ document.addEventListener("DOMContentLoaded",function(){
       }
       if(typeof updateCover==="function"&&
          !document.body.classList.contains("playing"))updateCover();
+      lastProgOut=progSnapshot({
+        uid:p.uid,unlocked:p.unlocked||0,livre:p.livre||0,
+        livreUnlocked:!!p.livreUnlocked,owned:p.owned||0,
+        style:p.style||0,goldE:p.goldE||0,silverE:p.silverE||0,
+        goldL:p.goldL||0,silverL:p.silverL||0,
+        timer:p.timer!==false,extra:!!p.extra,
+        duo:Array.isArray(p.duo)?p.duo.slice(0,2):null,
+        duoAt:(typeof p.duoAt==="number"&&isFinite(p.duoAt))?p.duoAt:0,
+        age:p.age||null,others:Array.isArray(p.others)?p.others.slice(0,4):null,
+        lineage:Array.isArray(p.lineage)?p.lineage.slice(-12):[],
+        seenQ:Array.isArray(p.seenQ)?p.seenQ.slice(-400):[]});
     }catch(e){}
   }
   loadProg();
@@ -8137,10 +8493,10 @@ document.addEventListener("DOMContentLoaded",function(){
             return Number.isInteger(x)&&x>=0&&x<=3}).slice(0,4):[]});
       st.current=(d.current===null||d.current===undefined)?null:
         num(d.current,0,3,null);
-      st.errorsInSlot=num(d.errorsInSlot,0,15,0);
-      st.totalErrors=num(d.totalErrors,0,60,0);
-      st.points=num(d.points,0,5000,0);
-      st.hints=num(d.hints,0,9,2);
+      st.errorsInSlot=num(d.errorsInSlot,0,4,0);
+      st.totalErrors=num(d.totalErrors,0,22,0);
+      st.points=num(d.points,0,500,0); /* teto plausivel da fase */
+      st.hints=num(d.hints,0,6,2);
       st.errorsBySlot=numArr(d.errorsBySlot,6,0,15);
       st.pointsBySlot=numArr(d.pointsBySlot,6,0,1000);
       st.finalHit=d.finalHit===true?true:(d.finalHit===false?false:null);
@@ -8197,6 +8553,18 @@ document.addEventListener("DOMContentLoaded",function(){
           return Number.isInteger(x)&&x>=0&&x<=15}).slice(0,16);
       if(!st.visited.length)st.visited=[st.pos];
       st.registered=d.registered===true;st.wasFrontier=d.wasFrontier===true;st.speedBonus=d.speedBonus===true;st.bonusGiven=d.bonusGiven===true;
+      /* QA 30/12: link colado com slot 6 na fronteira nao conclui
+         a fase sem jogar (o painel final registrava jornada, moeda
+         e selo). Fase concluida de verdade ja volta registrada e
+         com a jornada avancada; o resto e treino, sem somar. */
+      if(st.slot>=6&&((d.mode==="escola"&&d.phase>=prog.unlocked)||
+         (d.mode==="livre"&&d.phase>=prog.livre))){
+        st.registered=true;st.wasFrontier=false;st.speedBonus=false;
+        /* exibicao tambem nao afirma conclusao: painel e folha
+           mostram treino nao registrado, sem selo/pontos ganhos,
+           e o tabuleiro nao marca casas como vencidas */
+        st.finalUnregistered=true;
+        st.doneSlots=[false,false,false,false,false,false];}
       st.codeRestoredSlot=num(d.codeRestoredSlot,0,6,0);
       st.okHist=Array.isArray(d.okHist)?d.okHist.filter(function(e){
         return e&&typeof e.k==="string"&&e.k.length<=120&&
