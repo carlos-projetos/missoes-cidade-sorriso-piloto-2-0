@@ -6932,7 +6932,8 @@ function evalSummary(){
       return eq.q.replace(/^\S+\s/,"")+" "+
         (typeof ans[eq.key]==="number"?eq.opts[ans[eq.key]]:"(sem marcar)");
     });
-    return "Relatório de treino não registrado — Fase "+(S.phase+1)+
+    return "Relatório de treino não registrado da dupla "+charOf().name+
+     " e "+partnerOf().name+" — Fase "+(S.phase+1)+
      " de 36: "+ph.place+" ("+(S.mode==="livre"?"Modo Livre viagem":"Modo Escola")+
      ", trilha "+(S.age==="79"?"7–9":"10–12")+
      "). O retorno chegou direto ao fim da fase, sem jogar as perguntas aqui: "+
@@ -6948,7 +6949,8 @@ function evalSummary(){
     "detalhe por conteúdo não guardado no código curto":
     SLOTS.map(function(slot,i){
       return slot.name+" "+(S.errorsBySlot[i]||0)}).join(", ");
-  return "Relatório da dupla — Fase "+(S.phase+1)+" de 36: "+ph.place+
+  return "Relatório da dupla "+charOf().name+" e "+partnerOf().name+
+   " — Fase "+(S.phase+1)+" de 36: "+ph.place+
    " ("+(S.mode==="livre"?"Modo Livre viagem":"Modo Escola")+", trilha "+
    (S.age==="79"?"7–9":"10–12")+"). Foco: "+focusText(S.phase,S.mode)+
    " Selo "+sealTier().label+", "+S.points+" pontos, "+S.totalErrors+
