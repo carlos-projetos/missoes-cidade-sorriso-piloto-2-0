@@ -4,6 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
+<meta name="description" content="Missões da Cidade Sorriso: jogo pedagógico gratuito, sem cadastro, em dupla, sobre lugares reais de Nova Andradina – MS. Fase 1: Praça Brasil." />
+<meta name="theme-color" content="#0e7c86" />
 <link rel="icon" href="data:," />
 <title>Nova Andradina — Missões da Cidade Sorriso</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2580,6 +2582,10 @@ function armRestart(btn,rebind){
   tools.innerHTML='<button class="ghostbtn" id="restartYes">↺ Sim, voltar ao início</button>'+
     '<button class="ghostbtn" id="restartNo">💙 Não, continuar jogando</button>';
   var yes=$("restartYes"),no=$("restartNo"),done=false;
+  if(!yes||!no)return;
+  /* anti-toque-duplo: quem clica em tudo nao confirma a saida sem ler;
+     o "Sim" so acorda depois de 900ms, o "Nao" funciona na hora */
+  yes.disabled=true;setTimeout(function(){if(!done)yes.disabled=false},900);
   function restore(){
     if(done)return;done=true;
     if(!document.body.contains(tools))return;
@@ -3227,7 +3233,7 @@ function renderQuestion(swapped){
   panel('<div class="qcard">'+progressBar()+
    '<p class="slotline"><span class="lvl" style="background:'+slot.color+'">'+slot.level+'</span>'+
    '<span>Pergunta principal '+(S.slot+1)+' de 6 · '+slot.icon+' '+slot.name+
-   ' · '+(m0.subj||slot.name)+
+   ((m0.subj&&m0.subj.replace(/^\S+\s+/,"")!==slot.name)?' · '+m0.subj:"")+
    (slot.key==="final"?' · vale o dobro ⭐100':' · ⭐50')+'</span>'+
    (swapped?'<span class="swapnote">🔀 trocada · erro contado ('+S.totalErrors+')</span>':"")+'</p>'+
    '<div class="qstage">'+
@@ -8664,7 +8670,7 @@ body.g8-contrast button:disabled{color:#bbb!important;border-color:#bbb!importan
 #g8cap.on{display:block}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
-<button id="g8btn" type="button" aria-haspopup="dialog">♿ Calma e acesso</button>
+<button id="g8btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="g8panel">♿ Calma e acesso</button>
 <div id="g8cap" role="status" aria-live="polite"></div>
 <div id="g8panel" role="dialog" aria-modal="true" aria-labelledby="g8title">
  <div id="g8card">
@@ -8720,8 +8726,8 @@ function apply(){
  save();
 }
 var lastFocus=null;
-function openPanel(){lastFocus=document.activeElement;$("g8panel").classList.add("open");$("g8close").focus()}
-function closePanel(){$("g8panel").classList.remove("open");if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function openPanel(){lastFocus=document.activeElement;$("g8panel").classList.add("open");$("g8btn").setAttribute("aria-expanded","true");$("g8close").focus()}
+function closePanel(){$("g8panel").classList.remove("open");$("g8btn").setAttribute("aria-expanded","false");if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 $("g8btn").addEventListener("click",openPanel);
 $("g8close").addEventListener("click",closePanel);
 $("g8panel").addEventListener("click",function(ev){if(ev.target===this)closePanel()});
@@ -8778,5 +8784,49 @@ apply();
 })();
 </script>
 
+
+<!-- Teste 01/01/2027 (equipe temporaria): ajustes pequenos e seguros.
+     Nao mexe em salvamento, codigo, relatorio do professor, avaliacao nem Libras. -->
+<style id="teste20270101">
+/* o botao flutuante nao pode cobrir "Ouvir a dupla"/"Recomecar" na pergunta */
+@media(max-width:560px){
+  body.playing #g8btn{padding:8px 12px;font-size:14px;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  body.playing .tools{margin-bottom:58px}
+  body.playing .codeline{margin-bottom:58px!important}
+  /* marca truncada ("sol...") so polui o topo jogando; icones e pontos ficam */
+  body.playing .hud .brand{display:none}
+}
+/* capa: texto sobre foto com fundo discreto para ler sem esforco */
+.cover .title p{display:inline-block;background:rgba(7,60,70,.55);border-radius:999px;padding:3px 12px}
+#g8piloto{background:rgba(7,60,70,.55);color:#ffe89a!important;border-radius:999px;padding:3px 12px;font-weight:800!important;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+/* alternativa: respiro maior para o dedo e letra sempre visivel */
+button.opt{min-height:56px}
+@media(forced-colors:active){
+  button.opt,.bigbtn,.ghostbtn,#g8btn{border:2px solid ButtonText!important}
+  :focus-visible{outline:3px solid Highlight!important}
+}
+</style>
+<script>
+/* instrucao curta e unica na primeira tela de jogo da sessao:
+   ajuda quem abre pela primeira vez sem repetir a cada pergunta */
+(function(){try{
+  var seen=false;
+  var mo=new MutationObserver(function(){
+    if(seen||!document.body.classList.contains("playing"))return;
+    var panel=document.getElementById("panel");if(!panel)return;
+    var big=panel.querySelector(".bigbtn");
+    if(big&&/Girar/.test(big.textContent)){
+      seen=true;
+      var tip=document.createElement("p");
+      tip.className="sub";tip.id="testeDicaInicial";
+      tip.style.cssText="text-align:center;font-weight:800;margin:8px 0 0";
+      tip.textContent="👆 Toque no botão grande para girar. A dupla anda junta e pensa junta — sem pressa.";
+      big.parentNode.insertBefore(tip,big.nextSibling);
+      mo.disconnect();
+    }
+  });
+  mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+}catch(e){}})();
+</script>
 </body>
 </html>
